@@ -1,0 +1,4108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07120e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Century scorer" />
+  <title>Century scorer ~ By Soheb ~</title>
+  <!-- Dynamic favicon, iOS apple-touch-icon, and Android Web App Manifest links are populated at boot -->
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="manifestLink" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & MOBILE-FIRST RESET
+       ========================================================================== */
+    :root {
+      --bg-baize: #07120e;
+      --bg-card: #0d1f18;
+      --bg-elevated: #142f24;
+      --bg-input: #081510;
+      --border-subtle: #1e4335;
+      --border-strong: #2e6650;
+      --gold: #d4af37;
+      --gold-bright: #f5d362;
+      --gold-dim: rgba(212, 175, 55, 0.16);
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-dim: rgba(16, 185, 129, 0.18);
+      --rose: #ef4444;
+      --rose-dim: rgba(239, 68, 68, 0.18);
+      --text-main: #f3f8f5;
+      --text-muted: #9eb7aa;
+      --text-dim: #6c897a;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-baize);
+      color: var(--text-main);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.13), transparent 55%),
+        var(--bg-baize);
+      color: var(--text-main);
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-bottom: max(36px, env(safe-area-inset-bottom));
+      padding-left: max(10px, env(safe-area-inset-left));
+      padding-right: max(10px, env(safe-area-inset-right));
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: manipulation;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      touch-action: manipulation;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* >= 16px on inputs & selects prevents iOS Safari zoom on focus */
+    input, select {
+      font-size: 16px !important;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       2. HEADER & MATCH CLOCK BAR
+       ========================================================================== */
+    .header-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-crest-svg {
+      width: 50px;
+      height: 50px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.6));
+    }
+
+    .brand-title-block {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      letter-spacing: 0.25px;
+      line-height: 1.2;
+      text-transform: none;
+    }
+
+    .brand-subtitle {
+      font-size: 11.5px;
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: 0.6px;
+      color: var(--emerald-bright);
+      line-height: 1.25;
+      text-transform: none;
+    }
+
+    /* Undo / Redo directly under title, followed by History & Game Settings */
+    .header-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .undo-redo-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .btn-tool {
+      min-height: 36px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: transform 0.06s ease, background 0.12s ease;
+    }
+
+    .btn-tool:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-tool:disabled {
+      opacity: 0.34;
+      cursor: not-allowed;
+    }
+
+    .btn-tool.gold-btn {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+    }
+
+    .clock-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .clock-card.is-paused {
+      border-color: var(--gold);
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.14), var(--bg-card));
+    }
+
+    .clock-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .clock-meta strong {
+      color: var(--text-main);
+    }
+
+    .elapsed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .paused-flag {
+      display: none;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--gold);
+      color: #140f00;
+      font-size: 9px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .clock-card.is-paused .paused-flag {
+      display: inline-block;
+    }
+
+    .clock-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-clock-voice {
+      min-height: 36px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .btn-clock-voice.on {
+      border-color: var(--emerald);
+      background: var(--emerald-dim);
+      color: var(--emerald-bright);
+    }
+
+    .btn-clock-toggle {
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .clock-card.is-paused .btn-clock-toggle {
+      border-color: var(--emerald);
+      background: var(--emerald-dim);
+      color: var(--emerald-bright);
+    }
+
+    /* ==========================================================================
+       3. LIVE DASHBOARD (ZERO HORIZONTAL SCROLL)
+       ========================================================================== */
+    .panel-card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.55px;
+      color: var(--text-muted);
+    }
+
+    .btn-save-match {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      background: var(--emerald-dim);
+      color: var(--emerald-bright);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Compact target summary pills directly under Live Dashboard heading */
+    .target-summary-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .target-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .target-pill strong {
+      color: var(--text-main);
+      font-weight: 900;
+    }
+
+    .table-fit-box {
+      width: 100%;
+      overflow-x: hidden;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: var(--bg-input);
+    }
+
+    .standings-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      text-align: left;
+    }
+
+    .standings-table th {
+      padding: 6px 3px;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      color: var(--text-dim);
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .standings-table td {
+      padding: 7px 3px;
+      border-bottom: 1px solid rgba(30, 67, 53, 0.55);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .standings-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .standings-table tbody tr.player-row-tap {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .standings-table tbody tr.player-row-tap:active {
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    .standings-table tbody tr.active-row-tint {
+      background: rgba(212, 175, 55, 0.13);
+    }
+
+    .reds-zero-done {
+      color: var(--emerald-bright);
+      font-weight: 900;
+    }
+
+    .reds-pending {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .respots-ok {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .respots-zero-exhausted {
+      color: #f87171;
+      font-weight: 900;
+    }
+
+    .completed-banner {
+      font-size: 11px;
+      color: var(--emerald-bright);
+      background: var(--emerald-dim);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 8px;
+      padding: 6px 9px;
+    }
+
+    .all-done-cell {
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--emerald-bright);
+    }
+
+    /* ==========================================================================
+       4. ACTIVE STRIKER CONSOLE & CURRENT BREAK BALL SUMMARY
+       ========================================================================== */
+    .console-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .striker-header-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .striker-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .striker-pill {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--gold);
+      color: #140f00;
+      font-size: 9px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      flex-shrink: 0;
+    }
+
+    .striker-name-label {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .striker-sub-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .striker-sub-meta strong {
+      color: var(--text-main);
+    }
+
+    .break-counter-box {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--text-main);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .break-counter-box span {
+      color: var(--gold-bright);
+    }
+
+    .console-progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      overflow: hidden;
+    }
+
+    .console-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--gold));
+      transition: width 0.2s ease;
+    }
+
+    .break-mode-strip {
+      display: flex;
+      align-items: center;
+      justify-content: stretch;
+      width: 100%;
+    }
+
+    .pts-sign-pill {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .pts-pill-btn {
+      width: 100%;
+      min-height: 32px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 900;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .pts-pill-btn.active-plus {
+      background: var(--emerald);
+      color: #031c12;
+    }
+
+    .pts-pill-btn.active-minus {
+      background: var(--rose);
+      color: #ffffff;
+    }
+
+    /* 4x2 3D Glossy Snooker Ball Grid: 2, 3, 4, 5 / 6, 7, +10 Red (+1R), -10 Foul (FOUL) */
+    .snooker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 2px 0;
+    }
+
+    .snooker-btn {
+      min-height: 60px;
+      padding: 5px 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: linear-gradient(180deg, rgba(20, 47, 36, 0.85) 0%, rgba(8, 21, 16, 0.95) 100%);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 3px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 0.06s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .snooker-btn:active {
+      transform: scale(0.95);
+    }
+
+    .snooker-btn.is-foul {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: linear-gradient(180deg, rgba(69, 16, 26, 0.65) 0%, rgba(26, 9, 14, 0.9) 100%);
+    }
+
+    .ball-sub-caption {
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.45px;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .ball-sub-caption.red-sub {
+      color: #fca5a5;
+    }
+
+    .ball-sub-caption.foul-sub {
+      color: #fda4af;
+    }
+
+    .ball-3d {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      box-shadow:
+        inset -4px -5px 9px rgba(0, 0, 0, 0.55),
+        inset 3px 3px 6px rgba(255, 255, 255, 0.45),
+        0 4px 8px rgba(0, 0, 0, 0.48);
+    }
+
+    .ball-3d.mini-3d {
+      width: 24px;
+      height: 24px;
+      font-size: 9.5px;
+      letter-spacing: -0.3px;
+      box-shadow:
+        inset -2px -2px 4px rgba(0, 0, 0, 0.55),
+        inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.45),
+        0 2px 4px rgba(0, 0, 0, 0.42);
+    }
+
+    .b-yellow {
+      background: radial-gradient(circle at 32% 28%, #fef08a, #eab308 60%, #854d0e);
+      color: #1c1300;
+    }
+
+    .b-green {
+      background: radial-gradient(circle at 32% 28%, #86efac, #16a34a 60%, #14532d);
+      color: #ffffff;
+    }
+
+    .b-brown {
+      background: radial-gradient(circle at 32% 28%, #fed7aa, #92400e 60%, #451a03);
+      color: #ffffff;
+    }
+
+    .b-blue {
+      background: radial-gradient(circle at 32% 28%, #93c5fd, #2563eb 60%, #1e3a8a);
+      color: #ffffff;
+    }
+
+    .b-pink {
+      background: radial-gradient(circle at 32% 28%, #fbcfe8, #ec4899 60%, #831843);
+      color: #1f0511;
+    }
+
+    .b-black {
+      background: radial-gradient(circle at 32% 28%, #6b7280, #1f2937 58%, #030712);
+      color: #f9fafb;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .b-red {
+      background: radial-gradient(circle at 32% 28%, #fca5a5, #dc2626 58%, #7f1d1d);
+      color: #ffffff;
+      font-size: 11px;
+    }
+
+    .b-foul {
+      background: radial-gradient(circle at 32% 28%, #ffffff, #f8fafc 65%, #cbd5e1);
+      color: #be123c;
+      font-size: 11px;
+      border: 1.5px solid rgba(254, 205, 211, 0.9);
+    }
+
+    .utility-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .util-action-btn {
+      min-height: 38px;
+      padding: 5px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .util-action-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .util-action-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .util-action-btn.red-free-green {
+      background: var(--emerald);
+      border-color: var(--emerald-bright);
+      color: #031c12;
+      font-weight: 900;
+    }
+
+    .util-action-btn.custom-gold {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .btn-next-turn {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--gold-bright);
+      background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 100%);
+      color: #140f00;
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.25);
+    }
+
+    .btn-next-turn:active {
+      transform: scale(0.985);
+    }
+
+    /* Current Break Colored Ball Summary Directly Under Active Striker Console */
+    .console-breakup-footer {
+      margin-top: 2px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background:
+        linear-gradient(180deg, rgba(20, 46, 36, 0.78) 0%, rgba(7, 18, 13, 0.92) 100%);
+      border: 1px solid rgba(110, 231, 183, 0.2);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+        0 8px 20px rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .console-breakup-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      color: var(--text-muted);
+    }
+
+    .console-breakup-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: var(--emerald-bright);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .console-breakup-empty {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-style: italic;
+      padding: 3px 2px;
+    }
+
+    /* Frameless colored ball chips only inside breakup summaries */
+    .breakup-balls-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 2px 0;
+    }
+
+    .mini-ball-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 0;
+      margin: 0;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .breakup-note-line {
+      font-size: 11px;
+      color: var(--emerald-bright);
+      line-height: 1.35;
+      padding-top: 5px;
+      border-top: 1px solid rgba(110, 231, 183, 0.14);
+    }
+
+    .game-over-banner {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.2) 0%, rgba(13, 31, 24, 0.95) 100%);
+      border: 1px solid var(--gold);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 22px rgba(0, 0, 0, 0.42);
+    }
+
+    .game-over-banner.open {
+      display: flex;
+    }
+
+    .game-over-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .game-over-sub {
+      font-size: 11.5px;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       5. PLAYER CARDS BELOW CONSOLE
+       ========================================================================== */
+    .cards-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .player-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .player-card.active-card {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.14) 0%, var(--bg-elevated) 100%);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-name-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pos-pill {
+      min-width: 24px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .player-card.active-card .pos-pill {
+      background: var(--gold);
+      border-color: var(--gold-bright);
+      color: #140f00;
+    }
+
+    .card-title-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-pts-display {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+
+    .card-pts-display small {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--gold));
+      transition: width 0.2s ease;
+    }
+
+    .card-stats-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .card-stats-line strong {
+      color: var(--text-main);
+    }
+
+    .card-note-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-note-box strong {
+      color: var(--gold-bright);
+    }
+
+    .card-footer-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(30, 67, 53, 0.75);
+    }
+
+    .card-btn {
+      min-height: 34px;
+      padding: 4px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .card-btn.make-active {
+      border-color: rgba(212, 175, 55, 0.55);
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+    }
+
+    .card-btn.current-striker {
+      border-color: var(--emerald);
+      background: var(--emerald-dim);
+      color: var(--emerald-bright);
+      cursor: default;
+    }
+
+    .card-btn.breakup-action {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: var(--emerald-dim);
+      color: var(--emerald-bright);
+    }
+
+    .card-btn.reset-action {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: var(--rose-dim);
+      color: #fca5a5;
+    }
+
+    .card-btn.reset-action.armed {
+      background: var(--rose);
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       6. MODALS: ± CUSTOM, BREAKUP, GAME SETTINGS, MATCH HISTORY, GAME OVER
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(3, 10, 7, 0.86);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+      padding-left: max(10px, env(safe-area-inset-left));
+      padding-right: max(10px, env(safe-area-inset-right));
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-heading {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .btn-close-modal {
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .group-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .group-title {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .input-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: var(--text-muted);
+    }
+
+    .field-ctrl,
+    .select-ctrl {
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .field-ctrl.centered-num {
+      text-align: center;
+      color: var(--gold-bright);
+      font-weight: 800;
+    }
+
+    .field-ctrl:focus,
+    .select-ctrl:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .add-sub-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .toggle-opt {
+      min-height: 36px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .toggle-opt.sel-add {
+      background: var(--emerald);
+      border-color: var(--emerald-bright);
+      color: #031c12;
+    }
+
+    .toggle-opt.sel-sub {
+      background: var(--rose);
+      border-color: #f87171;
+      color: #ffffff;
+    }
+
+    .roster-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .roster-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 4px 6px;
+    }
+
+    .roster-idx {
+      min-width: 24px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .roster-name-edit {
+      flex: 1;
+      min-width: 0;
+      min-height: 38px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .btn-del-player {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: var(--rose-dim);
+      color: #fca5a5;
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-del-player:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .add-player-flex {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-add-em {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--emerald-bright);
+      background: var(--emerald);
+      color: #031c12;
+      font-size: 12.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .btn-save-act {
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--emerald);
+      background: var(--emerald-dim);
+      color: var(--emerald-bright);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .btn-new-game-act {
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--gold-bright);
+      background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 100%);
+      color: #140f00;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .new-game-warning-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 11px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.75);
+    }
+
+    .new-game-warning-box.open {
+      display: flex;
+    }
+
+    .new-game-warning-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #fca5a5;
+    }
+
+    .new-game-warning-copy {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .accordion-wrap {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .accordion-head-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+    }
+
+    .accordion-chevron {
+      display: inline-block;
+      color: var(--gold);
+      margin-right: 6px;
+      transition: transform 0.15s ease;
+    }
+
+    .accordion-wrap.open .accordion-chevron {
+      transform: rotate(90deg);
+    }
+
+    .accordion-panel {
+      display: none;
+      padding: 8px 10px 10px;
+      border-top: 1px solid var(--border-subtle);
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .accordion-wrap.open .accordion-panel {
+      display: flex;
+    }
+
+    .pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .override-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .override-chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 0 2px;
+    }
+
+    .pref-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pref-check input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* Default-Collapsed Voice Callout Fields Accordion inside Game Settings */
+    .voice-fields-accordion {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .voice-fields-head {
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .voice-fields-chevron {
+      display: inline-block;
+      color: var(--gold);
+      margin-right: 6px;
+      transition: transform 0.15s ease;
+    }
+
+    .voice-fields-accordion.open .voice-fields-chevron {
+      transform: rotate(90deg);
+    }
+
+    .voice-fields-panel {
+      display: none;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border-subtle);
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .voice-fields-accordion.open .voice-fields-panel {
+      display: flex;
+    }
+
+    .voice-fields-panel .pref-check {
+      min-height: 32px;
+      font-size: 12px;
+    }
+
+    .voice-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 4px 0;
+    }
+
+    .voice-sample-card {
+      margin-top: 6px;
+      padding: 8px 9px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .voice-sample-text {
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .voice-sample-text strong {
+      color: var(--gold-bright);
+    }
+
+    .voice-test-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-test-voice {
+      min-height: 34px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--emerald);
+      background: var(--emerald-dim);
+      color: var(--emerald-bright);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .btn-test-voice.zero-btn {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+    }
+
+    .btn-test-voice:active {
+      transform: scale(0.97);
+    }
+
+    .list-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 56dvh;
+      overflow-y: auto;
+    }
+
+    .entry-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .entry-actions-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .btn-mini-act {
+      min-height: 28px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .btn-mini-act.danger {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: var(--rose-dim);
+      color: #fca5a5;
+    }
+
+    .toast-banner {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: var(--bg-elevated);
+      border: 1px solid var(--gold);
+      color: var(--text-main);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 900;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- 1. HEADER & MATCH CLOCK -->
+    <header class="header-card">
+      <div class="brand-row">
+        <div class="brand-left">
+          <!-- Customised Century Scorer by Soheb! Circular Crest SVG -->
+          <svg class="brand-crest-svg" id="brandCrestSvg" viewBox="0 0 128 128" role="img" aria-label="Century scorer ~ By Soheb ~ crest logo">
+            <defs>
+              <radialGradient id="baizeCenterGrad" cx="50%" cy="46%" r="54%">
+                <stop offset="0%" stop-color="#194b38" />
+                <stop offset="65%" stop-color="#0d291e" />
+                <stop offset="100%" stop-color="#06140f" />
+              </radialGradient>
+              <linearGradient id="goldBezelGrad" x1="8%" y1="6%" x2="92%" y2="94%">
+                <stop offset="0%" stop-color="#fff3b0" />
+                <stop offset="22%" stop-color="#e5be4c" />
+                <stop offset="50%" stop-color="#a67c18" />
+                <stop offset="78%" stop-color="#f7dc77" />
+                <stop offset="100%" stop-color="#7c590c" />
+              </linearGradient>
+              <linearGradient id="goldStrikeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff6bd" />
+                <stop offset="48%" stop-color="#e3bc49" />
+                <stop offset="100%" stop-color="#8b6510" />
+              </linearGradient>
+              <radialGradient id="redCenterBallGrad" cx="34%" cy="30%" r="66%">
+                <stop offset="0%" stop-color="#fca5a5" />
+                <stop offset="38%" stop-color="#dc2626" />
+                <stop offset="82%" stop-color="#881313" />
+                <stop offset="100%" stop-color="#450a0a" />
+              </radialGradient>
+              <path id="sohebBottomCurve" d="M 27 94 A 46 46 0 0 0 101 94" />
+            </defs>
+
+            <!-- Outer Brushed Gold Ring & Dark Emerald Baize -->
+            <circle cx="64" cy="64" r="61" fill="url(#baizeCenterGrad)" stroke="url(#goldBezelGrad)" stroke-width="5" />
+            <circle cx="64" cy="64" r="56.5" fill="none" stroke="#040d09" stroke-width="1.2" stroke-opacity="0.75" />
+
+            <!-- Concentric Inner Gold Pinstripe Arcs -->
+            <circle cx="64" cy="64" r="52" fill="none" stroke="url(#goldStrikeGrad)" stroke-width="1.3" stroke-opacity="0.82" />
+            <circle cx="64" cy="64" r="48" fill="none" stroke="url(#goldStrikeGrad)" stroke-width="0.8" stroke-opacity="0.6" />
+
+            <!-- Left & Right 4-Point Gold Diamond Sparkles -->
+            <path d="M 15.5 64 L 17.5 61.8 L 19.5 64 L 17.5 66.2 Z" fill="url(#goldStrikeGrad)" />
+            <path d="M 108.5 64 L 110.5 61.8 L 112.5 64 L 110.5 66.2 Z" fill="url(#goldStrikeGrad)" />
+
+            <!-- Top 5-Point Gold Crown -->
+            <path d="M 55.5 27.5 L 57.2 20 L 61.2 24 L 64 18.2 L 66.8 24 L 70.8 20 L 72.5 27.5 Z" fill="url(#goldStrikeGrad)" stroke="#06140e" stroke-width="0.9" stroke-linejoin="round" />
+            <rect x="55.5" y="28.3" width="17" height="1.8" rx="0.8" fill="url(#goldStrikeGrad)" />
+
+            <!-- Gold Snooker Triangle Rack -->
+            <path d="M 64 34 L 40 77 L 88 77 Z" fill="rgba(4, 15, 10, 0.28)" stroke="url(#goldStrikeGrad)" stroke-width="3.4" stroke-linejoin="round" />
+
+            <!-- Bold Gold Serif '1' Left & '0' Right -->
+            <text x="36" y="72.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="31" fill="url(#goldStrikeGrad)" stroke="#05120d" stroke-width="2.6" paint-order="stroke fill">1</text>
+            <text x="92" y="72.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="31" fill="url(#goldStrikeGrad)" stroke="#05120d" stroke-width="2.6" paint-order="stroke fill">0</text>
+
+            <!-- Glossy 3D Red Snooker Ball as Center '0' -->
+            <circle cx="64" cy="60.5" r="12.5" fill="url(#redCenterBallGrad)" stroke="#05110c" stroke-width="1.6" />
+            <ellipse cx="59.6" cy="55.6" rx="4.1" ry="2.4" transform="rotate(-24 59.6 55.6)" fill="#ffffff" fill-opacity="0.65" />
+
+            <!-- 'CENTURY SCORER' & Curved 'BY SOHEB!' -->
+            <text x="64" y="88" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="8.4" letter-spacing="0.45" fill="url(#goldStrikeGrad)" stroke="#05120d" stroke-width="1.4" paint-order="stroke fill">CENTURY SCORER</text>
+            <text font-family="Georgia, 'Times New Roman', serif" font-weight="800" font-style="italic" font-size="8.2" letter-spacing="0.55" fill="url(#goldStrikeGrad)">
+              <textPath href="#sohebBottomCurve" startOffset="50%" text-anchor="middle">BY SOHEB!</textPath>
+            </text>
+          </svg>
+          <div class="brand-title-block">
+            <h1 class="brand-title">Century scorer</h1>
+            <span class="brand-subtitle">~ By Soheb ~</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-toolbar">
+        <div class="undo-redo-cluster">
+          <button type="button" class="btn-tool" id="undoBtn" data-action="undo" disabled>&#8630; Undo</button>
+          <button type="button" class="btn-tool" id="redoBtn" data-action="redo" disabled>&#8631; Redo</button>
+        </div>
+        <div class="nav-cluster">
+          <button type="button" class="btn-tool" data-action="open-history">History</button>
+          <button type="button" class="btn-tool gold-btn" data-action="open-settings">Game Settings</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="clock-card" id="clockCard" aria-label="Match Clock">
+      <div class="clock-meta tabular">
+        <span>Started: <strong id="clockStartText">--:--</strong></span>
+        <span class="elapsed-badge">
+          <span id="clockElapsedText">00:00</span>
+          <span class="paused-flag">Paused</span>
+        </span>
+      </div>
+      <div class="clock-actions">
+        <button type="button" class="btn-clock-voice" id="voiceClockBtn" data-action="toggle-voice-quick">Voice Off</button>
+        <button type="button" class="btn-clock-toggle" id="clockPauseBtn" data-action="toggle-clock">Pause</button>
+      </div>
+    </section>
+
+    <!-- 2. LIVE DASHBOARD -->
+    <section class="panel-card" aria-label="Live Dashboard">
+      <div class="panel-top-row">
+        <span class="panel-label">Live Dashboard</span>
+        <button type="button" class="btn-save-match" data-action="archive-match">Save Match</button>
+      </div>
+      <div class="target-summary-strip tabular" id="dashboardTargetSummary" aria-label="Match Target Summary"></div>
+      <div class="table-fit-box">
+        <table class="standings-table" aria-label="Live Standings">
+          <colgroup>
+            <col style="width:26%;" />
+            <col style="width:14%;" />
+            <col style="width:15%;" />
+            <col style="width:14%;" />
+            <col style="width:17%;" />
+            <col style="width:14%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Player</th>
+              <th>Score</th>
+              <th>To Go</th>
+              <th>Reds</th>
+              <th>Respots</th>
+              <th>HB</th>
+            </tr>
+          </thead>
+          <tbody id="dashboardBody"></tbody>
+        </table>
+      </div>
+      <div class="completed-banner" id="completedPlayersBox" style="display:none;"></div>
+    </section>
+
+    <!-- 3. ACTIVE STRIKER CONSOLE -->
+    <section class="console-card" aria-label="Active Striker Console">
+      <div class="striker-header-strip">
+        <div class="striker-title-wrap">
+          <span class="striker-pill">Striker</span>
+          <span class="striker-name-label" id="strikerNameText">Player1</span>
+        </div>
+        <div class="break-counter-box tabular">
+          Break: <span id="strikerBreakText">0</span>
+        </div>
+      </div>
+
+      <div class="striker-sub-meta tabular">
+        <span>Score: <strong id="strikerScoreMeta">0</strong></span>
+        <span>Reds: <strong id="strikerRedsMeta">0</strong> &bull; Respots: <strong id="strikerRespotsMeta">2</strong></span>
+      </div>
+
+      <div class="console-progress-track" aria-hidden="true">
+        <div class="console-progress-fill" id="strikerProgressBar" style="width:0%;"></div>
+      </div>
+
+      <div class="break-mode-strip">
+        <div class="pts-sign-pill" role="group" aria-label="Points mode">
+          <button type="button" class="pts-pill-btn active-plus" id="ptsPlusPill" data-action="pts-mode" data-pmode="plus">+ Points</button>
+          <button type="button" class="pts-pill-btn" id="ptsMinusPill" data-action="pts-mode" data-pmode="minus">&minus; Points</button>
+        </div>
+      </div>
+
+      <!-- 4x2 Snooker Ball Grid: 2, 3, 4, 5 / 6, 7, +10 Red (+1R), -10 Foul (FOUL) -->
+      <div class="snooker-grid">
+        <button type="button" class="snooker-btn" data-action="pot" data-pts="2" data-reds="0" data-color="yellow" data-label="Yellow">
+          <span class="ball-3d b-yellow tabular" data-ball-label="2">+2</span>
+        </button>
+
+        <button type="button" class="snooker-btn" data-action="pot" data-pts="3" data-reds="0" data-color="green" data-label="Green">
+          <span class="ball-3d b-green tabular" data-ball-label="3">+3</span>
+        </button>
+
+        <button type="button" class="snooker-btn" data-action="pot" data-pts="4" data-reds="0" data-color="brown" data-label="Brown">
+          <span class="ball-3d b-brown tabular" data-ball-label="4">+4</span>
+        </button>
+
+        <button type="button" class="snooker-btn" data-action="pot" data-pts="5" data-reds="0" data-color="blue" data-label="Blue">
+          <span class="ball-3d b-blue tabular" data-ball-label="5">+5</span>
+        </button>
+
+        <button type="button" class="snooker-btn" data-action="pot" data-pts="6" data-reds="0" data-color="pink" data-label="Pink">
+          <span class="ball-3d b-pink tabular" data-ball-label="6">+6</span>
+        </button>
+
+        <button type="button" class="snooker-btn" data-action="pot" data-pts="7" data-reds="0" data-color="black" data-label="Black">
+          <span class="ball-3d b-black tabular" data-ball-label="7">+7</span>
+        </button>
+
+        <button type="button" class="snooker-btn" data-action="pot" data-pts="10" data-reds="1" data-color="red" data-label="Red">
+          <span class="ball-3d b-red tabular" data-ball-label="10">+10</span>
+          <span class="ball-sub-caption red-sub tabular" data-red-sub-label>+1R</span>
+        </button>
+
+        <!-- Foul stays fixed at -10 regardless of + Points / - Points toggle -->
+        <button type="button" class="snooker-btn is-foul" data-action="foul-btn" data-label="Foul">
+          <span class="ball-3d b-foul tabular">&minus;10</span>
+          <span class="ball-sub-caption foul-sub">FOUL</span>
+        </button>
+      </div>
+
+      <!-- Utility Strip: + Respot, Green +1 Red (0 pts), ± Custom -->
+      <div class="utility-grid-3">
+        <button type="button" class="util-action-btn tabular" id="consoleRespotBtn" data-action="respot">+ Respot</button>
+        <button type="button" class="util-action-btn red-free-green tabular" data-action="free-red">+1 Red</button>
+        <button type="button" class="util-action-btn custom-gold" data-action="open-custom">&plusmn; Custom</button>
+      </div>
+
+      <button type="button" class="btn-next-turn" data-action="end-break">End Break/Next player</button>
+
+      <!-- Current Break Colored Ball Summary Directly Under Active Striker Console -->
+      <div class="console-breakup-footer" id="consoleBreakupFooter" aria-label="Current Break Summary">
+        <div class="console-breakup-head">
+          <span>Current Break Summary</span>
+          <span class="console-breakup-badge tabular" id="consoleBreakupTotals">0 pts &bull; 0 Reds</span>
+        </div>
+        <div id="consoleBreakupContent"></div>
+      </div>
+
+      <!-- Game Over Banner When Only Selected Number of Losers Remain -->
+      <div class="game-over-banner" id="gameOverBanner" role="status" aria-live="polite">
+        <div class="game-over-title" id="gameOverBannerTitle">Game Over</div>
+        <div class="game-over-sub" id="gameOverBannerText"></div>
+        <div class="two-col">
+          <button type="button" class="btn-close-modal" style="min-height:36px;" data-action="open-game-over">Standings</button>
+          <button type="button" class="btn-new-game-act" style="min-height:36px;" data-action="quick-new-game">New Game</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PLAYER CARDS BELOW CONSOLE -->
+    <section class="cards-panel" aria-label="Player Cards">
+      <div class="panel-top-row">
+        <span class="panel-label">Player Cards</span>
+        <span style="font-size:10.5px; color:var(--text-dim);">Tap card for active striker</span>
+      </div>
+      <div class="cards-stack" id="playerCardsList"></div>
+    </section>
+  </div>
+
+  <!-- ==========================================================================
+       5A. ± CUSTOM ADJUSTMENT MODAL
+       ========================================================================== -->
+  <div class="modal-overlay" id="customModal" data-action="backdrop-close" data-modal="customModal" role="dialog" aria-modal="true" aria-labelledby="customTitle">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h2 class="modal-heading" id="customTitle">&plusmn; Custom Adjustment</h2>
+        <button type="button" class="btn-close-modal" data-action="close-modal" data-modal="customModal">Close</button>
+      </div>
+
+      <div class="input-field">
+        <label class="input-label" for="customPlayerSelect">Player</label>
+        <select class="select-ctrl" id="customPlayerSelect"></select>
+      </div>
+
+      <div class="add-sub-toggle" role="group" aria-label="Add or Subtract">
+        <button type="button" class="toggle-opt sel-add" id="modeAddBtn" data-action="custom-mode" data-mode="add">+ Add</button>
+        <button type="button" class="toggle-opt" id="modeSubBtn" data-action="custom-mode" data-mode="sub">&minus; Subtract</button>
+      </div>
+
+      <div class="two-col">
+        <div class="input-field">
+          <label class="input-label" for="customPtsField">Score (Points)</label>
+          <input type="number" class="field-ctrl centered-num tabular" id="customPtsField" placeholder="0" inputmode="numeric" />
+        </div>
+
+        <div class="input-field">
+          <label class="input-label" for="customRedsField">Reds</label>
+          <input type="number" class="field-ctrl centered-num tabular" id="customRedsField" placeholder="0" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="input-field">
+        <label class="input-label" for="customNoteField">Comment / Note (Optional)</label>
+        <input type="text" class="field-ctrl" id="customNoteField" placeholder="Optional note or comment..." maxlength="80" />
+      </div>
+
+      <div class="two-col">
+        <button type="button" class="btn-close-modal" style="min-height:42px;" data-action="close-modal" data-modal="customModal">Cancel</button>
+        <button type="button" class="btn-new-game-act" data-action="save-custom">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       5B. PLAYER BREAKUP MODAL (CONSOLIDATED PER BREAK)
+       ========================================================================== -->
+  <div class="modal-overlay" id="breakupModal" data-action="backdrop-close" data-modal="breakupModal" role="dialog" aria-modal="true" aria-labelledby="breakupTitle">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h2 class="modal-heading" id="breakupTitle">Player Breakup</h2>
+        <button type="button" class="btn-close-modal" data-action="close-modal" data-modal="breakupModal">Close</button>
+      </div>
+      <div class="group-box" id="breakupStatsBox"></div>
+      <div class="list-scroll" id="breakupEntriesBox"></div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       5C. GAME SETTINGS MODAL (WITH DEFAULT-COLLAPSED VOICE CALLOUT FIELDS)
+       ========================================================================== -->
+  <div class="modal-overlay" id="settingsModal" data-action="backdrop-close" data-modal="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h2 class="modal-heading" id="settingsTitle">Game Settings</h2>
+        <button type="button" class="btn-close-modal" data-action="close-modal" data-modal="settingsModal">Close</button>
+      </div>
+
+      <section class="group-box">
+        <div class="two-col">
+          <div class="input-field">
+            <label class="input-label" for="cfgTargetScore">Target Score</label>
+            <input type="number" class="field-ctrl centered-num tabular" id="cfgTargetScore" min="1" max="5000" value="100" inputmode="numeric" />
+          </div>
+          <div class="input-field">
+            <label class="input-label" for="cfgTargetReds">Target Reds</label>
+            <input type="number" class="field-ctrl centered-num tabular" id="cfgTargetReds" min="0" max="100" value="5" inputmode="numeric" />
+          </div>
+          <div class="input-field">
+            <label class="input-label" for="cfgRespots">Respot Count</label>
+            <input type="number" class="field-ctrl centered-num tabular" id="cfgRespots" min="0" max="20" value="2" inputmode="numeric" />
+          </div>
+          <div class="input-field">
+            <label class="input-label" for="cfgLosers">Losers</label>
+            <select class="select-ctrl" id="cfgLosers"></select>
+          </div>
+        </div>
+      </section>
+
+      <section class="group-box">
+        <div class="panel-top-row">
+          <h3 class="group-title">Players</h3>
+          <span class="tabular" id="cfgPlayerCount" style="font-size:11px; font-weight:800; color:var(--gold-bright);">4 / 10</span>
+        </div>
+        <div class="roster-stack" id="cfgPlayersList"></div>
+        <div class="add-player-flex">
+          <input type="text" class="field-ctrl" id="cfgNewPlayerName" placeholder="Add player name..." maxlength="32" />
+          <button type="button" class="btn-add-em" id="cfgAddPlayerBtn" data-action="cfg-add-player">+ Add</button>
+        </div>
+      </section>
+
+      <!-- Custom Targets Accordion: Collapsed by Default -->
+      <section class="accordion-wrap" id="cfgCustomAccordion">
+        <button type="button" class="accordion-head-btn" data-action="cfg-toggle-custom" aria-expanded="false">
+          <span><span class="accordion-chevron" aria-hidden="true">&#9656;</span>Custom Targets</span>
+          <span id="cfgCustomBadge" style="font-size:10.5px; color:var(--gold-bright);">Optional</span>
+        </button>
+        <div class="accordion-panel">
+          <div class="input-field">
+            <label class="input-label" for="cfgCustomPlayerSel">Player</label>
+            <select class="select-ctrl" id="cfgCustomPlayerSel" data-action="cfg-custom-sel"></select>
+          </div>
+          <div class="two-col">
+            <div class="input-field">
+              <label class="input-label" for="cfgCustomScore">Target Score</label>
+              <input type="number" class="field-ctrl centered-num tabular" id="cfgCustomScore" placeholder="Default" min="1" max="5000" inputmode="numeric" />
+            </div>
+            <div class="input-field">
+              <label class="input-label" for="cfgCustomReds">Target Reds</label>
+              <input type="number" class="field-ctrl centered-num tabular" id="cfgCustomReds" placeholder="Default" min="0" max="100" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="two-col">
+            <button type="button" class="btn-save-act" style="min-height:38px;" data-action="cfg-set-custom">Set Custom</button>
+            <button type="button" class="btn-close-modal" style="min-height:38px;" data-action="cfg-clear-custom">Clear</button>
+          </div>
+          <div class="pills-row" id="cfgCustomPills"></div>
+        </div>
+      </section>
+
+      <section class="group-box">
+        <label class="pref-check">
+          <input type="checkbox" id="cfgVoiceCheck" />
+          <span>Voice Score Callouts</span>
+        </label>
+
+        <!-- Default-Collapsed Voice Callout Fields Accordion -->
+        <div class="voice-fields-accordion" id="voiceFieldsAccordion">
+          <button type="button" class="voice-fields-head" data-action="cfg-toggle-voice-fields" aria-expanded="false">
+            <span><span class="voice-fields-chevron" aria-hidden="true">&#9656;</span>Voice Callout Fields</span>
+            <span class="tabular" id="voiceFieldsBadge" style="font-size:10.5px; color:var(--gold-bright);">5 / 5 active</span>
+          </button>
+          <div class="voice-fields-panel">
+            <label class="pref-check">
+              <input type="checkbox" id="cfgSpeakBreak" data-voice-field="speakBreak" checked />
+              <span>Completed break</span>
+            </label>
+            <label class="pref-check">
+              <input type="checkbox" id="cfgSpeakTotal" data-voice-field="speakTotal" checked />
+              <span>Updated total score</span>
+            </label>
+            <label class="pref-check">
+              <input type="checkbox" id="cfgSpeakRemaining" data-voice-field="speakRemaining" checked />
+              <span>Points remaining</span>
+            </label>
+            <label class="pref-check">
+              <input type="checkbox" id="cfgSpeakReds" data-voice-field="speakReds" checked />
+              <span>Reds remaining</span>
+            </label>
+            <label class="pref-check">
+              <input type="checkbox" id="cfgSpeakNextPlayer" data-voice-field="speakNextPlayer" checked />
+              <span>Next player</span>
+            </label>
+
+            <div class="voice-divider" aria-hidden="true"></div>
+
+            <label class="pref-check">
+              <input type="checkbox" id="cfgOnlyNextOnZeroBreak" data-voice-field="onlyNextOnZeroBreak" />
+              <span>Only call next player when break is 0</span>
+            </label>
+
+            <div class="voice-sample-card">
+              <div class="voice-sample-text">
+                <strong>Break &gt; 0 Preview:</strong> <span id="voiceSamplePreviewText">Player1, break 28, 64 total, 36 to go, 2 reds left, Player2 to play.</span>
+              </div>
+              <div class="voice-sample-text">
+                <strong>0 Break Preview:</strong> <span id="voiceZeroSamplePreviewText">Player1, break 0, 64 total, 36 to go, 2 reds left, Player2 to play.</span>
+              </div>
+              <div class="voice-test-row">
+                <button type="button" class="btn-test-voice" data-action="cfg-test-voice">Test Break &gt; 0</button>
+                <button type="button" class="btn-test-voice zero-btn" data-action="cfg-test-voice-zero">Test 0 Break</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <label class="pref-check">
+          <input type="checkbox" id="cfgShuffleCheck" />
+          <span>Shuffle Player Order on New Game</span>
+        </label>
+      </section>
+
+      <!-- Warning Before Starting New Game -->
+      <div class="new-game-warning-box" id="newGameWarningBox" role="alertdialog" aria-labelledby="newGameWarnTitle">
+        <div class="new-game-warning-title" id="newGameWarnTitle">Start New Game Instead of Saving Settings?</div>
+        <p class="new-game-warning-copy">
+          Starting a <strong>New Game</strong> resets current scores, reds, respots, breaks, and the match clock. Choose <strong>Save Settings</strong> if you only want to update rules or names. (A snapshot is pushed to <strong>Undo</strong> so you can revert if needed.)
+        </p>
+        <div class="two-col">
+          <button type="button" class="btn-save-act" style="min-height:38px;" data-action="save-settings">Save Settings Instead</button>
+          <button type="button" class="btn-new-game-act" style="min-height:38px;" data-action="confirm-new-game">Yes, New Game</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <button type="button" class="btn-save-act" data-action="save-settings">Save Settings</button>
+        <button type="button" class="btn-new-game-act" data-action="request-new-game">New Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       5D. MATCH HISTORY MODAL
+       ========================================================================== -->
+  <div class="modal-overlay" id="historyModal" data-action="backdrop-close" data-modal="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h2 class="modal-heading" id="historyTitle">Match History</h2>
+        <button type="button" class="btn-close-modal" data-action="close-modal" data-modal="historyModal">Close</button>
+      </div>
+
+      <div class="utility-grid-3">
+        <button type="button" class="util-action-btn" data-action="export-json">Export JSON</button>
+        <button type="button" class="util-action-btn" data-action="import-json">Import JSON</button>
+        <button type="button" class="util-action-btn" style="color:#fca5a5; border-color:rgba(239,68,68,0.45);" data-action="clear-history">Clear</button>
+      </div>
+      <input type="file" id="historyFileInput" accept="application/json" style="display:none;" />
+
+      <div class="list-scroll" id="historyEntriesBox"></div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       5E. GAME OVER SUMMARY MODAL
+       ========================================================================== -->
+  <div class="modal-overlay" id="gameOverModal" data-action="backdrop-close" data-modal="gameOverModal" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h2 class="modal-heading" id="gameOverTitle">Game Over</h2>
+        <button type="button" class="btn-close-modal" data-action="close-modal" data-modal="gameOverModal">Close</button>
+      </div>
+      <div class="group-box" id="gameOverSummaryBox"></div>
+      <div class="list-scroll" id="gameOverStandingsBox"></div>
+      <div class="two-col">
+        <button type="button" class="btn-close-modal" style="min-height:42px;" data-action="undo">Undo Last Shot</button>
+        <button type="button" class="btn-new-game-act" data-action="quick-new-game">Start New Game</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-banner" id="toastEl" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         SANDBOX-SAFE STORAGE & SPEECH HELPERS
+         ======================================================================== */
+      var STORAGE_KEY = "century_scorer_by_sohebk_v1";
+      var fallbackStore = {};
+
+      function safeGetItem(key) {
+        try {
+          if (typeof window !== "undefined" && window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (err) {}
+        return Object.prototype.hasOwnProperty.call(fallbackStore, key) ? fallbackStore[key] : null;
+      }
+
+      function safeSetItem(key, val) {
+        fallbackStore[key] = String(val);
+        try {
+          if (typeof window !== "undefined" && window.localStorage) {
+            window.localStorage.setItem(key, String(val));
+          }
+        } catch (err) {}
+      }
+
+      function safeSpeak(message, forceSpeak) {
+        if (!message) return;
+        if (!forceSpeak && !state.voiceEnabled) return;
+        try {
+          if (typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+            window.speechSynthesis.cancel();
+            var utt = new SpeechSynthesisUtterance(message);
+            utt.rate = 1.02;
+            window.speechSynthesis.speak(utt);
+          }
+        } catch (err) {}
+      }
+
+      /* ========================================================================
+         HOME SCREEN ICON RASTERIZATION & DYNAMIC WEB APP MANIFEST
+         ======================================================================== */
+      function buildCrestSvgMarkup(withRoundedAppPlate) {
+        return (
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">' +
+            '<defs>' +
+              '<radialGradient id="bGrad" cx="50%" cy="46%" r="54%">' +
+                '<stop offset="0%" stop-color="#194b38" />' +
+                '<stop offset="65%" stop-color="#0d291e" />' +
+                '<stop offset="100%" stop-color="#06140f" />' +
+              '</radialGradient>' +
+              '<linearGradient id="gBez" x1="8%" y1="6%" x2="92%" y2="94%">' +
+                '<stop offset="0%" stop-color="#fff3b0" />' +
+                '<stop offset="22%" stop-color="#e5be4c" />' +
+                '<stop offset="50%" stop-color="#a67c18" />' +
+                '<stop offset="78%" stop-color="#f7dc77" />' +
+                '<stop offset="100%" stop-color="#7c590c" />' +
+              '</linearGradient>' +
+              '<linearGradient id="gStr" x1="0%" y1="0%" x2="100%" y2="100%">' +
+                '<stop offset="0%" stop-color="#fff6bd" />' +
+                '<stop offset="48%" stop-color="#e3bc49" />' +
+                '<stop offset="100%" stop-color="#8b6510" />' +
+              '</linearGradient>' +
+              '<radialGradient id="rBall" cx="34%" cy="30%" r="66%">' +
+                '<stop offset="0%" stop-color="#fca5a5" />' +
+                '<stop offset="38%" stop-color="#dc2626" />' +
+                '<stop offset="82%" stop-color="#881313" />' +
+                '<stop offset="100%" stop-color="#450a0a" />' +
+              '</radialGradient>' +
+              '<path id="sCurve" d="M 27 94 A 46 46 0 0 0 101 94" />' +
+            '</defs>' +
+            (withRoundedAppPlate ? '<rect x="0" y="0" width="128" height="128" rx="27" ry="27" fill="#07120e" />' : '') +
+            '<circle cx="64" cy="64" r="60" fill="url(#bGrad)" stroke="url(#gBez)" stroke-width="5" />' +
+            '<circle cx="64" cy="64" r="55.5" fill="none" stroke="#040d09" stroke-width="1.2" stroke-opacity="0.75" />' +
+            '<circle cx="64" cy="64" r="51.5" fill="none" stroke="url(#gStr)" stroke-width="1.3" stroke-opacity="0.82" />' +
+            '<circle cx="64" cy="64" r="47.5" fill="none" stroke="url(#gStr)" stroke-width="0.8" stroke-opacity="0.6" />' +
+            '<path d="M 15.5 64 L 17.5 61.8 L 19.5 64 L 17.5 66.2 Z" fill="url(#gStr)" />' +
+            '<path d="M 108.5 64 L 110.5 61.8 L 112.5 64 L 110.5 66.2 Z" fill="url(#gStr)" />' +
+            '<path d="M 55.5 27.5 L 57.2 20 L 61.2 24 L 64 18.2 L 66.8 24 L 70.8 20 L 72.5 27.5 Z" fill="url(#gStr)" stroke="#06140e" stroke-width="0.9" stroke-linejoin="round" />' +
+            '<rect x="55.5" y="28.3" width="17" height="1.8" rx="0.8" fill="url(#gStr)" />' +
+            '<path d="M 64 34 L 40 77 L 88 77 Z" fill="rgba(4, 15, 10, 0.28)" stroke="url(#gStr)" stroke-width="3.4" stroke-linejoin="round" />' +
+            '<text x="36" y="72.5" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-weight="900" font-size="31" fill="url(#gStr)" stroke="#05120d" stroke-width="2.6" paint-order="stroke fill">1</text>' +
+            '<text x="92" y="72.5" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-weight="900" font-size="31" fill="url(#gStr)" stroke="#05120d" stroke-width="2.6" paint-order="stroke fill">0</text>' +
+            '<circle cx="64" cy="60.5" r="12.5" fill="url(#rBall)" stroke="#05110c" stroke-width="1.6" />' +
+            '<ellipse cx="59.6" cy="55.6" rx="4.1" ry="2.4" transform="rotate(-24 59.6 55.6)" fill="#ffffff" fill-opacity="0.65" />' +
+            '<text x="64" y="88" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-weight="900" font-size="8.4" letter-spacing="0.45" fill="url(#gStr)" stroke="#05120d" stroke-width="1.4" paint-order="stroke fill">CENTURY SCORER</text>' +
+            '<text font-family="Georgia, \'Times New Roman\', serif" font-weight="800" font-style="italic" font-size="8.2" letter-spacing="0.55" fill="url(#gStr)">' +
+              '<textPath href="#sCurve" startOffset="50%" text-anchor="middle">BY SOHEB!</textPath>' +
+            '</text>' +
+          '</svg>'
+        );
+      }
+
+      function initHomeScreenIcons() {
+        try {
+          var svgMarkup = buildCrestSvgMarkup(false);
+          var appleSvgMarkup = buildCrestSvgMarkup(true);
+          var favLink = document.getElementById("faviconLink");
+          var appleLink = document.getElementById("appleTouchIconLink");
+          var manifestLink = document.getElementById("manifestLink");
+
+          var svgDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgMarkup);
+          if (favLink) {
+            favLink.setAttribute("href", svgDataUrl);
+          }
+          if (appleLink) {
+            appleLink.setAttribute("href", "data:image/svg+xml;charset=utf-8," + encodeURIComponent(appleSvgMarkup));
+          }
+
+          var img = new Image();
+          img.onload = function () {
+            try {
+              function renderPng(px, roundedPlate) {
+                var c = document.createElement("canvas");
+                c.width = px;
+                c.height = px;
+                var ctx = c.getContext("2d");
+                if (!ctx) return "";
+                ctx.clearRect(0, 0, px, px);
+                if (roundedPlate) {
+                  var r = Math.round(px * 0.21);
+                  ctx.beginPath();
+                  ctx.moveTo(r, 0);
+                  ctx.lineTo(px - r, 0);
+                  ctx.quadraticCurveTo(px, 0, px, r);
+                  ctx.lineTo(px, px - r);
+                  ctx.quadraticCurveTo(px, px, px - r, px);
+                  ctx.lineTo(r, px);
+                  ctx.quadraticCurveTo(0, px, 0, px - r);
+                  ctx.lineTo(0, r);
+                  ctx.quadraticCurveTo(0, 0, r, 0);
+                  ctx.closePath();
+                  ctx.fillStyle = "#07120e";
+                  ctx.fill();
+                }
+                ctx.drawImage(img, 0, 0, px, px);
+                return c.toDataURL("image/png");
+              }
+
+              var png180 = renderPng(180, true);
+              var png192 = renderPng(192, true);
+              var png512 = renderPng(512, true);
+
+              if (png180 && appleLink) {
+                appleLink.setAttribute("href", png180);
+              }
+
+              if (manifestLink && (png192 || png512) && typeof Blob !== "undefined" && typeof URL !== "undefined" && URL.createObjectURL) {
+                var icons = [];
+                if (png192) {
+                  icons.push({ src: png192, sizes: "192x192", type: "image/png", purpose: "any maskable" });
+                }
+                if (png512) {
+                  icons.push({ src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" });
+                }
+                var manifestObj = {
+                  name: "Century scorer ~ By Soheb ~",
+                  short_name: "Century scorer",
+                  start_url: "./",
+                  scope: "./",
+                  display: "standalone",
+                  background_color: "#07120e",
+                  theme_color: "#07120e",
+                  icons: icons
+                };
+                var manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+                manifestLink.setAttribute("href", URL.createObjectURL(manifestBlob));
+              }
+            } catch (err2) {}
+          };
+          img.src = svgDataUrl;
+        } catch (err) {}
+      }
+
+      /* ========================================================================
+         FORMATTING & PARSING HELPERS
+         ======================================================================== */
+      function formatClockTime(dateObj) {
+        var d = dateObj || new Date();
+        try {
+          return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: true });
+        } catch (err) {
+          var hrs = d.getHours();
+          var mins = d.getMinutes();
+          var suffix = hrs >= 12 ? "PM" : "AM";
+          hrs = hrs % 12 || 12;
+          return hrs + ":" + (mins < 10 ? "0" : "") + mins + " " + suffix;
+        }
+      }
+
+      function formatElapsed(totalSec) {
+        var sec = Math.max(0, Math.floor(Number(totalSec) || 0));
+        var h = Math.floor(sec / 3600);
+        var m = Math.floor((sec % 3600) / 60);
+        var s = sec % 60;
+        if (h > 0) {
+          return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+        }
+        return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }
+
+      function parseBoundedInt(raw, min, max, fallback) {
+        if (raw === null || raw === undefined || String(raw).trim() === "") return fallback;
+        var n = parseInt(String(raw).trim(), 10);
+        if (isNaN(n)) return fallback;
+        if (n < min) return min;
+        if (n > max) return max;
+        return n;
+      }
+
+      function parseFreeInt(raw, fallback) {
+        if (raw === null || raw === undefined || String(raw).trim() === "") return fallback;
+        var n = parseInt(String(raw).trim(), 10);
+        return isNaN(n) ? fallback : n;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, "&#39;");
+      }
+
+      function createEmptyBreak() {
+        return {
+          pts: 0,
+          reds: 0,
+          fouls: 0,
+          respots: 0,
+          shots: [],
+          notes: []
+        };
+      }
+
+      function createPlayerRecord(idx, name) {
+        var defaultName = "Player" + (idx + 1);
+        return {
+          id: "plr_" + (idx + 1) + "_" + Math.random().toString(36).slice(2, 7),
+          name: (typeof name === "string" && name.trim()) ? name.trim() : defaultName,
+          score: 0,
+          reds: 0,
+          respotsUsed: 0,
+          highBreak: 0,
+          lastNote: "",
+          customScore: "",
+          customReds: "",
+          breaks: [],
+          activeBreak: createEmptyBreak()
+        };
+      }
+
+      /* ========================================================================
+         APPLICATION STATE & UNDO / REDO STACK
+         ======================================================================== */
+      var state = {
+        targetScore: 100,
+        targetReds: 5,
+        respotsAllowance: 2,
+        losersCount: 1,
+        voiceEnabled: false,
+        voiceFields: {
+          speakBreak: true,
+          speakTotal: true,
+          speakRemaining: true,
+          speakReds: true,
+          speakNextPlayer: true,
+          onlyNextOnZeroBreak: false
+        },
+        shuffleOnNewGame: false,
+        startedAt: formatClockTime(new Date()),
+        elapsedSec: 0,
+        paused: false,
+        players: [
+          createPlayerRecord(0, "Player1"),
+          createPlayerRecord(1, "Player2"),
+          createPlayerRecord(2, "Player3"),
+          createPlayerRecord(3, "Player4")
+        ],
+        activeIndex: 0,
+        pointsSign: "plus",
+        currentBreakPts: 0,
+        currentBreakReds: 0,
+        breakPills: [],
+        history: []
+      };
+
+      var undoStack = [];
+      var redoStack = [];
+      var draftConfig = null;
+      var customSign = "add";
+      var confirmResetPlayerId = null;
+      var resetArmTimer = null;
+      var toastTimer = null;
+      var gameOverShownForKey = "";
+
+      function showToast(msg) {
+        var el = document.getElementById("toastEl");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2100);
+      }
+
+      function normalizeVoiceFields(raw) {
+        var src = (raw && typeof raw === "object") ? raw : {};
+        return {
+          speakBreak: src.speakBreak !== false,
+          speakTotal: src.speakTotal !== false,
+          speakRemaining: src.speakRemaining !== false,
+          speakReds: src.speakReds !== false,
+          speakNextPlayer: src.speakNextPlayer !== false,
+          onlyNextOnZeroBreak: src.onlyNextOnZeroBreak === true
+        };
+      }
+
+      function buildTurnCalloutText(strikerName, completedPts, totalScore, ptsRemaining, redsRemaining, nextPlayerName, fieldsObj) {
+        var f = normalizeVoiceFields(fieldsObj || state.voiceFields);
+        if (f.onlyNextOnZeroBreak && Number(completedPts) === 0) {
+          return nextPlayerName ? (nextPlayerName + " to play.") : "";
+        }
+        var parts = [];
+        if (f.speakBreak) parts.push("break " + completedPts);
+        if (f.speakTotal) parts.push(totalScore + " total");
+        if (f.speakRemaining) parts.push(ptsRemaining + " to go");
+        if (f.speakReds) parts.push(redsRemaining + (redsRemaining === 1 ? " red left" : " reds left"));
+
+        var sentence = "";
+        if (parts.length) {
+          sentence = strikerName + ", " + parts.join(", ") + ".";
+        }
+        if (f.speakNextPlayer && nextPlayerName) {
+          sentence = (sentence ? (sentence + " ") : "") + nextPlayerName + " to play.";
+        }
+        return sentence.trim();
+      }
+
+      function getSampleCalloutText(forceZeroBreak) {
+        var striker = state.players[state.activeIndex] || state.players[0];
+        var nextIdx = state.players.length > 1 ? ((state.activeIndex + 1) % state.players.length) : 0;
+        var nextPlayer = state.players[nextIdx] || striker;
+        var sName = striker ? striker.name : "Player1";
+        var nName = nextPlayer ? nextPlayer.name : "Player2";
+        var sampleBreak = forceZeroBreak ? 0 : (state.currentBreakPts !== 0 ? state.currentBreakPts : 28);
+        var sScore = striker ? striker.score : 64;
+        var ptsRem = striker ? Math.max(0, effectiveTargetScore(striker) - striker.score) : 36;
+        var redsRem = striker ? Math.max(0, effectiveTargetReds(striker) - striker.reds) : 2;
+        return buildTurnCalloutText(sName, sampleBreak, sScore, ptsRem, redsRem, nName, state.voiceFields);
+      }
+
+      function syncVoiceFieldsFromUI(persist) {
+        var boxes = document.querySelectorAll("[data-voice-field]");
+        var updated = normalizeVoiceFields(state.voiceFields);
+        for (var i = 0; i < boxes.length; i++) {
+          var key = boxes[i].getAttribute("data-voice-field");
+          if (key && Object.prototype.hasOwnProperty.call(updated, key)) {
+            updated[key] = Boolean(boxes[i].checked);
+          }
+        }
+        state.voiceFields = updated;
+        if (draftConfig) {
+          draftConfig.voiceFields = normalizeVoiceFields(updated);
+        }
+        if (persist) {
+          saveMatchState();
+        }
+        updateVoiceFieldsUI();
+      }
+
+      function updateVoiceFieldsUI() {
+        var badge = document.getElementById("voiceFieldsBadge");
+        var previewTextEl = document.getElementById("voiceSamplePreviewText");
+        var zeroPreviewTextEl = document.getElementById("voiceZeroSamplePreviewText");
+        var f = normalizeVoiceFields(state.voiceFields);
+        var fieldKeys = ["speakBreak", "speakTotal", "speakRemaining", "speakReds", "speakNextPlayer"];
+        var active = 0;
+        for (var i = 0; i < fieldKeys.length; i++) {
+          var cb = document.querySelector('[data-voice-field="' + fieldKeys[i] + '"]');
+          if (cb) cb.checked = f[fieldKeys[i]];
+          if (f[fieldKeys[i]]) active += 1;
+        }
+        var zeroCb = document.querySelector('[data-voice-field="onlyNextOnZeroBreak"]');
+        if (zeroCb) zeroCb.checked = f.onlyNextOnZeroBreak;
+
+        if (badge) {
+          badge.textContent = active + " / " + fieldKeys.length + (f.onlyNextOnZeroBreak ? " active \u2022 0-break: next only" : " active");
+        }
+        if (previewTextEl) {
+          var sample = getSampleCalloutText(false);
+          previewTextEl.textContent = sample || "(Silent \u2014 all 5 callout fields are unchecked)";
+        }
+        if (zeroPreviewTextEl) {
+          var zeroSample = getSampleCalloutText(true);
+          zeroPreviewTextEl.textContent = zeroSample || "(Silent \u2014 no next player or fields enabled)";
+        }
+      }
+
+      function effectiveTargetScore(p) {
+        var v = parseInt(String(p.customScore || "").trim(), 10);
+        return (!isNaN(v) && v > 0) ? v : state.targetScore;
+      }
+
+      function effectiveTargetReds(p) {
+        var raw = String(p.customReds === undefined ? "" : p.customReds).trim();
+        if (raw === "") return state.targetReds;
+        var v = parseInt(raw, 10);
+        return (!isNaN(v) && v >= 0) ? v : state.targetReds;
+      }
+
+      function hasCompletedBothTargets(p) {
+        return p.score >= effectiveTargetScore(p) && p.reds >= effectiveTargetReds(p);
+      }
+
+      function getMatchCompletionInfo() {
+        var totalPlayers = state.players.length;
+        var allowedLosers = Math.max(1, Math.min(totalPlayers - 1, Number(state.losersCount) || 1));
+        var unfinished = [];
+        var finished = [];
+
+        state.players.forEach(function (p, idx) {
+          if (hasCompletedBothTargets(p)) {
+            finished.push({ player: p, idx: idx });
+          } else {
+            unfinished.push({ player: p, idx: idx });
+          }
+        });
+
+        var isGameOver = totalPlayers >= 2 && unfinished.length <= allowedLosers;
+        return {
+          isGameOver: isGameOver,
+          allowedLosers: allowedLosers,
+          finished: finished,
+          unfinished: unfinished
+        };
+      }
+
+      function maybeOpenGameOverModal() {
+        var info = getMatchCompletionInfo();
+        if (!info.isGameOver) {
+          gameOverShownForKey = "";
+          return;
+        }
+        var key = info.finished.map(function (f) { return f.player.id; }).join(",") + "|" +
+                  info.unfinished.map(function (u) { return u.player.id + ":" + u.player.score + ":" + u.player.reds; }).join(",");
+        if (key && key !== gameOverShownForKey) {
+          gameOverShownForKey = key;
+          openGameOverModal();
+        }
+      }
+
+      function renderGameOverUI() {
+        var banner = document.getElementById("gameOverBanner");
+        var titleEl = document.getElementById("gameOverBannerTitle");
+        var textEl = document.getElementById("gameOverBannerText");
+        if (!banner || !titleEl || !textEl) return;
+
+        var info = getMatchCompletionInfo();
+        if (!info.isGameOver) {
+          banner.classList.remove("open");
+          return;
+        }
+
+        var remainingNames = info.unfinished.map(function (u) { return u.player.name; });
+        titleEl.textContent = "Game Over \u2022 " + (remainingNames.length === 1 ? "Last Player Remaining" : remainingNames.length + " Losers Remaining");
+        textEl.textContent = remainingNames.length
+          ? ("Cleared: " + info.finished.length + "/" + state.players.length + ". Remaining (" + info.allowedLosers + " loser limit): " + remainingNames.join(", ") + ".")
+          : ("All " + state.players.length + " players completed their targets.");
+        banner.classList.add("open");
+      }
+
+      function openGameOverModal() {
+        var info = getMatchCompletionInfo();
+        var summaryBox = document.getElementById("gameOverSummaryBox");
+        var listBox = document.getElementById("gameOverStandingsBox");
+        if (!summaryBox || !listBox) return;
+
+        var remainingNames = info.unfinished.map(function (u) { return u.player.name; });
+        summaryBox.innerHTML =
+          '<div style="font-size:12.5px; font-weight:800; color:var(--gold-bright);">' +
+            (remainingNames.length === 1
+              ? ("Last Player Remaining: " + escapeHtml(remainingNames[0]))
+              : ("Remaining Losers (" + info.allowedLosers + "): " + escapeHtml(remainingNames.join(", ") || "None"))) +
+          '</div>' +
+          '<div style="font-size:11.5px; color:var(--text-muted);">' +
+            info.finished.length + " of " + state.players.length + " players completed target score &amp; reds." +
+          '</div>';
+
+        var ranked = state.players.slice().sort(function (a, b) {
+          var aDone = hasCompletedBothTargets(a) ? 1 : 0;
+          var bDone = hasCompletedBothTargets(b) ? 1 : 0;
+          if (bDone !== aDone) return bDone - aDone;
+          if (b.score !== a.score) return b.score - a.score;
+          return b.highBreak - a.highBreak;
+        });
+
+        listBox.innerHTML = ranked.map(function (p, i) {
+          var done = hasCompletedBothTargets(p);
+          return (
+            '<div class="entry-card">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+                '<strong>#' + (i + 1) + ' ' + escapeHtml(p.name) + '</strong>' +
+                '<span class="tabular" style="font-weight:900; color:' + (done ? 'var(--emerald-bright)' : '#fca5a5') + ';">' +
+                  (done ? 'Cleared' : 'Loser / Remaining') +
+                '</span>' +
+              '</div>' +
+              '<div class="card-stats-line tabular">' +
+                '<span>Score: <strong>' + p.score + '</strong></span>' +
+                '<span>Reds: <strong>' + p.reds + '</strong></span>' +
+                '<span>HB: <strong>' + p.highBreak + '</strong></span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        document.getElementById("gameOverModal").classList.add("open");
+      }
+
+      function ensurePlayerBreak(p) {
+        if (!p.activeBreak || typeof p.activeBreak !== "object") {
+          p.activeBreak = createEmptyBreak();
+        }
+        if (!Array.isArray(p.activeBreak.shots)) p.activeBreak.shots = [];
+        if (!Array.isArray(p.activeBreak.notes)) p.activeBreak.notes = [];
+        if (!Array.isArray(p.breaks)) p.breaks = [];
+      }
+
+      function addShotToBreak(p, ptsDelta, redsDelta, colorKey, isFoul, isFreeRed, isRespot, note) {
+        ensurePlayerBreak(p);
+        var ab = p.activeBreak;
+        ab.pts += ptsDelta;
+        ab.reds = Math.max(0, ab.reds + redsDelta);
+        if (isFoul) ab.fouls += 1;
+        if (isRespot) ab.respots += 1;
+
+        if (colorKey || isFreeRed || isRespot || isFoul || ptsDelta !== 0) {
+          ab.shots.push({
+            color: colorKey || (isFoul ? "foul" : (isFreeRed ? "free_red" : (isRespot ? "respot" : "custom"))),
+            pts: ptsDelta,
+            reds: redsDelta,
+            isFoul: Boolean(isFoul),
+            isFreeRed: Boolean(isFreeRed),
+            isRespot: Boolean(isRespot)
+          });
+          if (ab.shots.length > 48) ab.shots.shift();
+        }
+
+        if (note && ab.notes.indexOf(note) === -1) {
+          ab.notes.push(note);
+        }
+      }
+
+      function finalizePlayerBreak(p) {
+        ensurePlayerBreak(p);
+        var ab = p.activeBreak;
+
+        if (ab.pts > p.highBreak) {
+          p.highBreak = ab.pts;
+        }
+
+        p.breaks.unshift({
+          breakNumber: p.breaks.length + 1,
+          at: formatClockTime(new Date()),
+          totalPts: ab.pts,
+          redsCount: ab.reds,
+          foulsCount: ab.fouls,
+          respotsCount: ab.respots,
+          shots: ab.shots.slice(),
+          notes: ab.notes.slice()
+        });
+        if (p.breaks.length > 50) p.breaks.length = 50;
+        p.activeBreak = createEmptyBreak();
+      }
+
+      function saveMatchState() {
+        try {
+          safeSetItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      function loadMatchState() {
+        try {
+          var raw = safeGetItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.players) || parsed.players.length < 2) return;
+
+          state.targetScore = parseBoundedInt(parsed.targetScore, 1, 5000, 100);
+          state.targetReds = parseBoundedInt(parsed.targetReds, 0, 100, 5);
+          state.respotsAllowance = parseBoundedInt(parsed.respotsAllowance, 0, 20, 2);
+          state.losersCount = parseBoundedInt(parsed.losersCount, 1, parsed.players.length - 1, 1);
+          state.voiceEnabled = parsed.voiceEnabled === true;
+          state.voiceFields = normalizeVoiceFields(parsed.voiceFields);
+          state.shuffleOnNewGame = Boolean(parsed.shuffleOnNewGame);
+          state.startedAt = parsed.startedAt || formatClockTime(new Date());
+          state.elapsedSec = Math.max(0, Number(parsed.elapsedSec) || 0);
+          state.paused = Boolean(parsed.paused);
+          state.pointsSign = parsed.pointsSign === "minus" ? "minus" : "plus";
+
+          state.players = parsed.players.slice(0, 10).map(function (p, i) {
+            return {
+              id: p.id || ("plr_" + (i + 1)),
+              name: typeof p.name === "string" && p.name.trim() ? p.name : ("Player" + (i + 1)),
+              score: Number(p.score) || 0,
+              reds: Math.max(0, Number(p.reds) || 0),
+              respotsUsed: Math.max(0, Number(p.respotsUsed) || 0),
+              highBreak: Math.max(0, Number(p.highBreak) || 0),
+              lastNote: typeof p.lastNote === "string" ? p.lastNote : "",
+              customScore: p.customScore ? String(p.customScore) : "",
+              customReds: p.customReds !== undefined && p.customReds !== "" ? String(p.customReds) : "",
+              breaks: Array.isArray(p.breaks) ? p.breaks : [],
+              activeBreak: p.activeBreak && typeof p.activeBreak === "object" ? {
+                pts: Number(p.activeBreak.pts) || 0,
+                reds: Math.max(0, Number(p.activeBreak.reds) || 0),
+                fouls: Math.max(0, Number(p.activeBreak.fouls) || 0),
+                respots: Math.max(0, Number(p.activeBreak.respots) || 0),
+                shots: Array.isArray(p.activeBreak.shots) ? p.activeBreak.shots : [],
+                notes: Array.isArray(p.activeBreak.notes) ? p.activeBreak.notes : []
+              } : createEmptyBreak()
+            };
+          });
+
+          state.activeIndex = parseBoundedInt(parsed.activeIndex, 0, state.players.length - 1, 0);
+          state.currentBreakPts = Number(parsed.currentBreakPts) || 0;
+          state.currentBreakReds = Number(parsed.currentBreakReds) || 0;
+          state.breakPills = Array.isArray(parsed.breakPills) ? parsed.breakPills.slice(-14) : [];
+          state.history = Array.isArray(parsed.history) ? parsed.history : [];
+        } catch (err) {}
+      }
+
+      function serializeUndoSnapshot() {
+        return JSON.stringify({
+          targetScore: state.targetScore,
+          targetReds: state.targetReds,
+          respotsAllowance: state.respotsAllowance,
+          losersCount: state.losersCount,
+          voiceFields: normalizeVoiceFields(state.voiceFields),
+          startedAt: state.startedAt,
+          elapsedSec: state.elapsedSec,
+          paused: state.paused,
+          players: state.players,
+          activeIndex: state.activeIndex,
+          pointsSign: state.pointsSign,
+          currentBreakPts: state.currentBreakPts,
+          currentBreakReds: state.currentBreakReds,
+          breakPills: state.breakPills
+        });
+      }
+
+      function applyUndoSnapshot(serialized) {
+        var snap = JSON.parse(serialized);
+        if (typeof snap.targetScore === "number") state.targetScore = snap.targetScore;
+        if (typeof snap.targetReds === "number") state.targetReds = snap.targetReds;
+        if (typeof snap.respotsAllowance === "number") state.respotsAllowance = snap.respotsAllowance;
+        if (typeof snap.losersCount === "number") state.losersCount = snap.losersCount;
+        if (snap.voiceFields && typeof snap.voiceFields === "object") state.voiceFields = normalizeVoiceFields(snap.voiceFields);
+        if (typeof snap.startedAt === "string") state.startedAt = snap.startedAt;
+        if (typeof snap.elapsedSec === "number") state.elapsedSec = snap.elapsedSec;
+        if (typeof snap.paused === "boolean") state.paused = snap.paused;
+        state.players = snap.players;
+        state.activeIndex = parseBoundedInt(snap.activeIndex, 0, Math.max(0, state.players.length - 1), 0);
+        if (snap.pointsSign === "minus" || snap.pointsSign === "plus") state.pointsSign = snap.pointsSign;
+        state.currentBreakPts = Number(snap.currentBreakPts) || 0;
+        state.currentBreakReds = Number(snap.currentBreakReds) || 0;
+        state.breakPills = Array.isArray(snap.breakPills) ? snap.breakPills : [];
+      }
+
+      function pushUndo() {
+        try {
+          undoStack.push(serializeUndoSnapshot());
+          if (undoStack.length > 70) undoStack.shift();
+          redoStack = [];
+        } catch (err) {}
+      }
+
+      function handleUndo() {
+        if (!undoStack.length) return;
+        try {
+          redoStack.push(serializeUndoSnapshot());
+          applyUndoSnapshot(undoStack.pop());
+          confirmResetPlayerId = null;
+          saveMatchState();
+          renderAll();
+          showToast("Undone");
+        } catch (err) {}
+      }
+
+      function handleRedo() {
+        if (!redoStack.length) return;
+        try {
+          undoStack.push(serializeUndoSnapshot());
+          applyUndoSnapshot(redoStack.pop());
+          confirmResetPlayerId = null;
+          saveMatchState();
+          renderAll();
+          showToast("Redone");
+        } catch (err) {}
+      }
+
+      /* ========================================================================
+         COLORED BALL BREAKUP RENDERER (FRAMELESS BALL CHIPS)
+         ======================================================================== */
+      function ballColorClass(colorKey, absPts, isFoul) {
+        if (isFoul || colorKey === "foul") return "b-foul";
+        if (colorKey === "yellow" || absPts === 2) return "b-yellow";
+        if (colorKey === "green" || absPts === 3) return "b-green";
+        if (colorKey === "brown" || absPts === 4) return "b-brown";
+        if (colorKey === "blue" || absPts === 5) return "b-blue";
+        if (colorKey === "pink" || absPts === 6) return "b-pink";
+        if (colorKey === "black" || absPts === 7) return "b-black";
+        if (colorKey === "red" || absPts === 10) return "b-red";
+        return "b-yellow";
+      }
+
+      function renderBreakupBalls(shots, redsCount, foulsCount, respotsCount) {
+        var list = Array.isArray(shots) ? shots : [];
+        var chips = [];
+        var hasRedChip = false;
+        var hasFoulChip = false;
+        var hasRespotChip = false;
+
+        for (var i = 0; i < list.length; i++) {
+          var s = list[i];
+          if (!s) continue;
+          var pts = Number(s.pts) || 0;
+          var absVal = Math.abs(pts);
+          var cKey = s.color || "";
+
+          if (s.isFreeRed || cKey === "free_red") {
+            hasRedChip = true;
+            chips.push(
+              '<span class="mini-ball-chip tabular">' +
+                '<span class="ball-3d mini-3d b-red">+0</span>' +
+                '<span>+1R</span>' +
+              '</span>'
+            );
+            continue;
+          }
+
+          if (s.isRespot || cKey === "respot") {
+            hasRespotChip = true;
+            chips.push('<span class="mini-ball-chip tabular">+1 Respot</span>');
+            continue;
+          }
+
+          if (s.isFoul || cKey === "foul") {
+            hasFoulChip = true;
+            var foulLabel = (pts < 0 ? "\u2212" : "+") + (absVal || 10);
+            chips.push(
+              '<span class="mini-ball-chip tabular">' +
+                '<span class="ball-3d mini-3d b-foul">' + foulLabel + '</span>' +
+              '</span>'
+            );
+            continue;
+          }
+
+          if (pts !== 0) {
+            var cls = ballColorClass(cKey, absVal, false);
+            var inside = (pts < 0 ? "\u2212" : "+") + absVal;
+            var extraTag = (cKey === "red" || (Number(s.reds) || 0) > 0) ? '<span>+1R</span>' : '';
+            if (cKey === "red" || (Number(s.reds) || 0) > 0) hasRedChip = true;
+            chips.push(
+              '<span class="mini-ball-chip tabular">' +
+                '<span class="ball-3d mini-3d ' + cls + '">' + inside + '</span>' +
+                extraTag +
+              '</span>'
+            );
+          }
+        }
+
+        if (!hasRedChip && (Number(redsCount) || 0) > 0) {
+          chips.push('<span class="mini-ball-chip tabular">+' + redsCount + ' Red</span>');
+        }
+        if (!hasRespotChip && (Number(respotsCount) || 0) > 0) {
+          chips.push('<span class="mini-ball-chip tabular">+' + respotsCount + ' Respot</span>');
+        }
+        if (!hasFoulChip && (Number(foulsCount) || 0) > 0) {
+          chips.push('<span class="mini-ball-chip tabular">' + foulsCount + ' Foul</span>');
+        }
+
+        if (!chips.length) return "";
+        return '<div class="breakup-balls-strip">' + chips.join("") + '</div>';
+      }
+
+      /* ========================================================================
+         RENDERERS: HEADER/CLOCK, DASHBOARD, STRIKER CONSOLE & PLAYER CARDS
+         ======================================================================== */
+      function renderClockBar() {
+        var card = document.getElementById("clockCard");
+        var startEl = document.getElementById("clockStartText");
+        var elapsedEl = document.getElementById("clockElapsedText");
+        var pauseBtn = document.getElementById("clockPauseBtn");
+        var voiceBtn = document.getElementById("voiceClockBtn");
+        if (!card || !startEl || !elapsedEl || !pauseBtn) return;
+
+        card.classList.toggle("is-paused", Boolean(state.paused));
+        startEl.textContent = state.startedAt || "--:--";
+        elapsedEl.textContent = formatElapsed(state.elapsedSec);
+        pauseBtn.textContent = state.paused ? "Resume" : "Pause";
+
+        if (voiceBtn) {
+          voiceBtn.classList.toggle("on", Boolean(state.voiceEnabled));
+          voiceBtn.textContent = state.voiceEnabled ? "Voice On" : "Voice Off";
+        }
+      }
+
+      function renderLiveDashboard() {
+        var tbody = document.getElementById("dashboardBody");
+        var doneBox = document.getElementById("completedPlayersBox");
+        var summaryEl = document.getElementById("dashboardTargetSummary");
+        if (!tbody || !doneBox) return;
+
+        if (summaryEl) {
+          var maxLosers = Math.max(1, Math.min(state.players.length - 1, Number(state.losersCount) || 1));
+          summaryEl.innerHTML =
+            '<span class="target-pill">Target: <strong>' + state.targetScore + '</strong></span>' +
+            '<span class="target-pill">Red: <strong>' + state.targetReds + '</strong></span>' +
+            '<span class="target-pill">Respot: <strong>' + state.respotsAllowance + '</strong></span>' +
+            '<span class="target-pill">Losers: <strong>Last ' + maxLosers + '</strong></span>';
+        }
+
+        var activeEntries = [];
+        var finishedNames = [];
+
+        state.players.forEach(function (p, idx) {
+          if (hasCompletedBothTargets(p)) {
+            finishedNames.push(p.name);
+          } else {
+            activeEntries.push({ player: p, idx: idx });
+          }
+        });
+
+        activeEntries.sort(function (a, b) {
+          if (b.player.score !== a.player.score) {
+            return b.player.score - a.player.score;
+          }
+          if (b.player.highBreak !== a.player.highBreak) {
+            return b.player.highBreak - a.player.highBreak;
+          }
+          return a.idx - b.idx;
+        });
+
+        if (!activeEntries.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="all-done-cell">All players Completed</td></tr>';
+        } else {
+          tbody.innerHTML = activeEntries.map(function (entry) {
+            var p = entry.player;
+            var idx = entry.idx;
+            var tScore = effectiveTargetScore(p);
+            var toGo = Math.max(0, tScore - p.score);
+            var redsNeed = Math.max(0, effectiveTargetReds(p) - p.reds);
+            var redsDone = redsNeed === 0;
+            var respotsLeft = Math.max(0, state.respotsAllowance - p.respotsUsed);
+            var respotsOut = respotsLeft === 0;
+            var isStriker = idx === state.activeIndex;
+
+            return (
+              '<tr class="player-row-tap' + (isStriker ? ' active-row-tint' : '') + '" data-action="select-striker" data-index="' + idx + '">' +
+                '<td><strong>' + escapeHtml(p.name) + '</strong></td>' +
+                '<td class="tabular"><strong>' + p.score + '</strong></td>' +
+                '<td class="tabular">' + toGo + '</td>' +
+                '<td class="tabular ' + (redsDone ? 'reds-zero-done' : 'reds-pending') + '">' + redsNeed + '</td>' +
+                '<td class="tabular ' + (respotsOut ? 'respots-zero-exhausted' : 'respots-ok') + '">' + respotsLeft + '</td>' +
+                '<td class="tabular"><strong>' + p.highBreak + '</strong></td>' +
+              '</tr>'
+            );
+          }).join("");
+        }
+
+        if (finishedNames.length) {
+          doneBox.style.display = "block";
+          doneBox.textContent = "Completed: " + finishedNames.join(", ");
+        } else {
+          doneBox.style.display = "none";
+          doneBox.textContent = "";
+        }
+      }
+
+      function renderStrikerConsole() {
+        var striker = state.players[state.activeIndex] || state.players[0];
+        if (!striker) return;
+        ensurePlayerBreak(striker);
+
+        var tScore = effectiveTargetScore(striker);
+        var respotsLeft = Math.max(0, state.respotsAllowance - striker.respotsUsed);
+        var pct = tScore > 0 ? Math.max(0, Math.min(100, Math.round((striker.score / tScore) * 100))) : 0;
+
+        document.getElementById("strikerNameText").textContent = striker.name;
+        document.getElementById("strikerBreakText").textContent = String(state.currentBreakPts);
+        document.getElementById("strikerScoreMeta").textContent = String(striker.score);
+        document.getElementById("strikerRedsMeta").textContent = String(striker.reds);
+        document.getElementById("strikerRespotsMeta").textContent = String(respotsLeft);
+        document.getElementById("strikerProgressBar").style.width = pct + "%";
+
+        var respotBtn = document.getElementById("consoleRespotBtn");
+        if (respotBtn) {
+          respotBtn.disabled = state.respotsAllowance <= 0 || striker.respotsUsed >= state.respotsAllowance;
+          respotBtn.textContent = "+ Respot (" + respotsLeft + ")";
+        }
+
+        var isMinus = state.pointsSign === "minus";
+        document.getElementById("ptsPlusPill").className = "pts-pill-btn" + (!isMinus ? " active-plus" : "");
+        document.getElementById("ptsMinusPill").className = "pts-pill-btn" + (isMinus ? " active-minus" : "");
+
+        var ballLabels = document.querySelectorAll("[data-ball-label]");
+        for (var i = 0; i < ballLabels.length; i++) {
+          var el = ballLabels[i];
+          var key = el.getAttribute("data-ball-label");
+          var val = parseInt(key, 10) || 0;
+          el.textContent = isMinus ? ("\u2212" + val) : ("+" + val);
+        }
+
+        var redSubLabels = document.querySelectorAll("[data-red-sub-label]");
+        for (var r = 0; r < redSubLabels.length; r++) {
+          redSubLabels[r].textContent = isMinus ? "\u22121R" : "+1R";
+        }
+
+        document.getElementById("undoBtn").disabled = undoStack.length === 0;
+        document.getElementById("redoBtn").disabled = redoStack.length === 0;
+
+        var ab = striker.activeBreak;
+        var totalsEl = document.getElementById("consoleBreakupTotals");
+        var contentEl = document.getElementById("consoleBreakupContent");
+        if (totalsEl && contentEl) {
+          totalsEl.textContent = (ab.pts > 0 ? "+" : "") + ab.pts + " pts \u2022 " + ab.reds + (ab.reds === 1 ? " Red" : " Reds");
+          var ballsHtml = renderBreakupBalls(ab.shots, ab.reds, ab.fouls, ab.respots);
+          var noteHtml = ab.notes.length
+            ? '<div class="breakup-note-line">Note: ' + escapeHtml(ab.notes.join("; ")) + '</div>'
+            : "";
+
+          if (!ballsHtml && !noteHtml) {
+            contentEl.innerHTML = '<div class="console-breakup-empty">Tap a ball or +1 Red to build this break.</div>';
+          } else {
+            contentEl.innerHTML = (ballsHtml || "") + noteHtml;
+          }
+        }
+      }
+
+      function renderPlayerCards() {
+        var listEl = document.getElementById("playerCardsList");
+        if (!listEl) return;
+
+        listEl.innerHTML = state.players.map(function (p, idx) {
+          var isStriker = idx === state.activeIndex;
+          var tScore = effectiveTargetScore(p);
+          var toGo = Math.max(0, tScore - p.score);
+          var redsNeed = Math.max(0, effectiveTargetReds(p) - p.reds);
+          var redsDone = redsNeed === 0;
+          var respotsLeft = Math.max(0, state.respotsAllowance - p.respotsUsed);
+          var respotsOut = respotsLeft === 0;
+          var pct = tScore > 0 ? Math.max(0, Math.min(100, Math.round((p.score / tScore) * 100))) : 0;
+          var armedReset = confirmResetPlayerId === p.id;
+
+          var noteBox = p.lastNote
+            ? '<div class="card-note-box" title="' + escapeAttr(p.lastNote) + '"><strong>Note:</strong> ' + escapeHtml(p.lastNote) + '</div>'
+            : "";
+
+          return (
+            '<div class="player-card' + (isStriker ? ' active-card' : '') + '" data-action="select-striker" data-index="' + idx + '">' +
+              '<div class="card-top">' +
+                '<div class="card-name-group">' +
+                  '<span class="pos-pill tabular">P' + (idx + 1) + '</span>' +
+                  '<span class="card-title-name">' + escapeHtml(p.name) + '</span>' +
+                '</div>' +
+                '<span class="card-pts-display tabular">' + p.score + ' <small>pts</small></span>' +
+              '</div>' +
+              '<div class="progress-track"><div class="progress-bar" style="width:' + pct + '%;"></div></div>' +
+              '<div class="card-stats-line tabular">' +
+                '<span>To Go: <strong>' + toGo + '</strong></span>' +
+                '<span class="' + (redsDone ? 'reds-zero-done' : '') + '">Red needed: <strong>' + redsNeed + '</strong></span>' +
+                '<span class="' + (respotsOut ? 'respots-zero-exhausted' : '') + '">Respots Left: <strong>' + respotsLeft + '</strong></span>' +
+                '<span>HB: <strong>' + p.highBreak + '</strong></span>' +
+              '</div>' +
+              noteBox +
+              '<div class="card-footer-btns">' +
+                (isStriker
+                  ? '<button type="button" class="card-btn current-striker" disabled>Active</button>'
+                  : '<button type="button" class="card-btn make-active" data-action="set-striker-btn" data-index="' + idx + '">Set Active</button>') +
+                '<button type="button" class="card-btn breakup-action" data-action="open-breakup" data-index="' + idx + '" data-player-id="' + escapeAttr(p.id) + '">Breakup</button>' +
+                '<button type="button" class="card-btn reset-action' + (armedReset ? ' armed' : '') + '" data-action="reset-player-card" data-id="' + escapeAttr(p.id) + '">' +
+                  (armedReset ? 'Confirm?' : 'Reset') +
+                '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderAll() {
+        renderClockBar();
+        renderLiveDashboard();
+        renderStrikerConsole();
+        renderGameOverUI();
+        renderPlayerCards();
+      }
+
+      /* ========================================================================
+         SCORING, BREAK & TURN ACTIONS
+         ======================================================================== */
+      function applyPotAction(ptsDelta, redsDelta, colorKey, pillText, pillKind, isFoul, isFreeRed, note) {
+        var striker = state.players[state.activeIndex];
+        if (!striker) return;
+
+        pushUndo();
+        striker.score += ptsDelta;
+        striker.reds = Math.max(0, striker.reds + redsDelta);
+        state.currentBreakPts += ptsDelta;
+        state.currentBreakReds = Math.max(0, state.currentBreakReds + redsDelta);
+
+        if (note) {
+          striker.lastNote = note;
+        }
+
+        state.breakPills.push({
+          text: pillText,
+          kind: pillKind || "pot"
+        });
+        if (state.breakPills.length > 14) {
+          state.breakPills.shift();
+        }
+
+        addShotToBreak(striker, ptsDelta, redsDelta, colorKey, isFoul, isFreeRed, false, note);
+        saveMatchState();
+        renderAll();
+        maybeOpenGameOverModal();
+      }
+
+      function setActiveStriker(idx, announce) {
+        if (isNaN(idx) || idx < 0 || idx >= state.players.length) return;
+        if (idx === state.activeIndex) return;
+
+        var prev = state.players[state.activeIndex];
+        if (prev) {
+          finalizePlayerBreak(prev);
+        }
+
+        pushUndo();
+        state.currentBreakPts = 0;
+        state.currentBreakReds = 0;
+        state.breakPills = [];
+        state.activeIndex = idx;
+
+        var chosen = state.players[idx];
+        saveMatchState();
+        renderAll();
+
+        if (chosen) {
+          if (announce) safeSpeak(chosen.name + " is now active.");
+          showToast("Active striker: " + chosen.name);
+        }
+      }
+
+      function endBreakAndAdvance() {
+        var striker = state.players[state.activeIndex];
+        if (!striker) return;
+
+        pushUndo();
+        var completedPts = state.currentBreakPts;
+        var prevName = striker.name;
+
+        finalizePlayerBreak(striker);
+
+        state.pointsSign = "plus";
+        state.currentBreakPts = 0;
+        state.currentBreakReds = 0;
+        state.breakPills = [];
+
+        var nextIdx = (state.activeIndex + 1) % state.players.length;
+        for (var offset = 0; offset < state.players.length; offset++) {
+          var cand = (state.activeIndex + 1 + offset) % state.players.length;
+          if (!hasCompletedBothTargets(state.players[cand])) {
+            nextIdx = cand;
+            break;
+          }
+        }
+        state.activeIndex = nextIdx;
+
+        var nextPlayer = state.players[state.activeIndex];
+        saveMatchState();
+        renderAll();
+
+        if (nextPlayer) {
+          var rem = Math.max(0, effectiveTargetScore(striker) - striker.score);
+          var redsRem = Math.max(0, effectiveTargetReds(striker) - striker.reds);
+          var spokenText = buildTurnCalloutText(
+            prevName,
+            completedPts,
+            striker.score,
+            rem,
+            redsRem,
+            nextPlayer.name,
+            state.voiceFields
+          );
+          if (spokenText) {
+            safeSpeak(spokenText);
+          }
+          showToast("Break " + completedPts + " \u2022 Next: " + nextPlayer.name);
+        }
+      }
+
+      /* ========================================================================
+         MODALS: ± CUSTOM, CONSOLIDATED BREAKUP, GAME SETTINGS, MATCH HISTORY
+         ======================================================================== */
+      function openCustomModal() {
+        var sel = document.getElementById("customPlayerSelect");
+        sel.innerHTML = state.players.map(function (p, i) {
+          return '<option value="' + i + '"' + (i === state.activeIndex ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>';
+        }).join("");
+
+        customSign = "add";
+        syncCustomModeButtons();
+        document.getElementById("customPtsField").value = "";
+        document.getElementById("customRedsField").value = "";
+        document.getElementById("customNoteField").value = "";
+        document.getElementById("customModal").classList.add("open");
+      }
+
+      function syncCustomModeButtons() {
+        document.getElementById("modeAddBtn").className = "toggle-opt" + (customSign === "add" ? " sel-add" : "");
+        document.getElementById("modeSubBtn").className = "toggle-opt" + (customSign === "sub" ? " sel-sub" : "");
+      }
+
+      function applyCustomModal() {
+        var pIdx = parseBoundedInt(document.getElementById("customPlayerSelect").value, 0, state.players.length - 1, state.activeIndex);
+        var ptsMag = Math.abs(parseFreeInt(document.getElementById("customPtsField").value, 0));
+        var redsMag = Math.abs(parseFreeInt(document.getElementById("customRedsField").value, 0));
+        var note = document.getElementById("customNoteField").value.trim();
+
+        var mult = customSign === "sub" ? -1 : 1;
+        var dPts = ptsMag * mult;
+        var dReds = redsMag * mult;
+
+        if (dPts === 0 && dReds === 0 && !note) {
+          document.getElementById("customModal").classList.remove("open");
+          return;
+        }
+
+        var target = state.players[pIdx];
+        if (!target) return;
+
+        pushUndo();
+        target.score += dPts;
+        target.reds = Math.max(0, target.reds + dReds);
+
+        if (pIdx === state.activeIndex) {
+          state.currentBreakPts += dPts;
+          state.currentBreakReds = Math.max(0, state.currentBreakReds + dReds);
+          var pillBits = [];
+          if (dPts !== 0) pillBits.push((dPts > 0 ? "+" : "") + dPts);
+          if (dReds !== 0) pillBits.push((dReds > 0 ? "+" : "") + dReds + "R");
+          if (pillBits.length) {
+            state.breakPills.push({
+              text: pillBits.join(" "),
+              kind: dPts < 0 ? "foul" : "pot"
+            });
+          }
+        }
+
+        var descBits = [];
+        if (dPts !== 0) descBits.push((dPts > 0 ? "+" : "") + dPts + " pts");
+        if (dReds !== 0) descBits.push((dReds > 0 ? "+" : "") + dReds + " reds");
+        var summary = descBits.join(", ");
+        target.lastNote = note ? (summary ? (summary + " \u2014 " + note) : note) : summary;
+
+        addShotToBreak(target, dPts, dReds, "custom", dPts < 0, false, false, note);
+        saveMatchState();
+        renderAll();
+        maybeOpenGameOverModal();
+        document.getElementById("customModal").classList.remove("open");
+        showToast("Updated " + target.name);
+      }
+
+      function openBreakupModal(idxOrId) {
+        var p = null;
+        if (typeof idxOrId === "string" && isNaN(Number(idxOrId))) {
+          p = state.players.find(function (item) { return item.id === idxOrId; }) || null;
+        } else {
+          var idx = parseInt(idxOrId, 10);
+          if (!isNaN(idx) && idx >= 0 && idx < state.players.length) {
+            p = state.players[idx];
+          }
+        }
+        if (!p) return;
+        ensurePlayerBreak(p);
+
+        var tScore = effectiveTargetScore(p);
+        var toGo = Math.max(0, tScore - p.score);
+        var redsNeed = Math.max(0, effectiveTargetReds(p) - p.reds);
+        var respotsLeft = Math.max(0, state.respotsAllowance - p.respotsUsed);
+
+        document.getElementById("breakupTitle").textContent = p.name + " \u2014 Breakup";
+        document.getElementById("breakupStatsBox").innerHTML =
+          '<div class="card-stats-line tabular">' +
+            '<span>Score: <strong>' + p.score + '</strong></span>' +
+            '<span>To Go: <strong>' + toGo + '</strong></span>' +
+            '<span>Reds Need: <strong>' + redsNeed + '</strong></span>' +
+            '<span>Respots Left: <strong>' + respotsLeft + '</strong></span>' +
+            '<span>HB: <strong>' + p.highBreak + '</strong></span>' +
+          '</div>';
+
+        var listEl = document.getElementById("breakupEntriesBox");
+        var blocks = [];
+
+        var ab = p.activeBreak;
+        var hasActiveBreak =
+          ab.pts !== 0 ||
+          ab.reds > 0 ||
+          ab.fouls > 0 ||
+          ab.respots > 0 ||
+          ab.shots.length > 0 ||
+          ab.notes.length > 0;
+
+        if (hasActiveBreak) {
+          var activeBalls = renderBreakupBalls(ab.shots, ab.reds, ab.fouls, ab.respots);
+          blocks.push(
+            '<div class="entry-card" style="border-color:var(--gold);">' +
+              '<div style="display:flex; justify-content:space-between; gap:8px;">' +
+                '<strong style="color:var(--gold-bright);">Current Break</strong>' +
+                '<span class="tabular" style="font-weight:900; color:var(--gold-bright);">' + ab.pts + ' points</span>' +
+              '</div>' +
+              (activeBalls || '<span style="color:var(--text-dim);">0 points</span>') +
+              (ab.notes.length ? '<div class="breakup-note-line">Note: ' + escapeHtml(ab.notes.join("; ")) + '</div>' : '') +
+            '</div>'
+          );
+        }
+
+        if (Array.isArray(p.breaks) && p.breaks.length) {
+          p.breaks.forEach(function (brk) {
+            var brkBalls = renderBreakupBalls(brk.shots, brk.redsCount, brk.foulsCount, brk.respotsCount);
+            var ptsLabel = Number(brk.totalPts) === 0 ? "0 points" : ((brk.totalPts > 0 ? "+" : "") + brk.totalPts + " points");
+            blocks.push(
+              '<div class="entry-card">' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+                  '<strong>Break #' + brk.breakNumber + ' <span style="font-weight:600; color:var(--text-dim);">\u2022 ' + escapeHtml(brk.at) + '</span></strong>' +
+                  '<span class="tabular" style="font-weight:900; color:var(--gold-bright);">' + ptsLabel + '</span>' +
+                '</div>' +
+                (brkBalls || '<span style="color:var(--text-dim);">0 points</span>') +
+                (Array.isArray(brk.notes) && brk.notes.length ? '<div class="breakup-note-line">Note: ' + escapeHtml(brk.notes.join("; ")) + '</div>' : '') +
+              '</div>'
+            );
+          });
+        }
+
+        if (!blocks.length) {
+          listEl.innerHTML = '<div class="entry-card" style="color:var(--text-muted);">No breaks recorded yet for ' + escapeHtml(p.name) + '.</div>';
+        } else {
+          listEl.innerHTML = blocks.join("");
+        }
+
+        document.getElementById("breakupModal").classList.add("open");
+      }
+
+      function openSettingsModal() {
+        draftConfig = {
+          targetScore: state.targetScore,
+          targetReds: state.targetReds,
+          respotsAllowance: state.respotsAllowance,
+          losersCount: state.losersCount,
+          voiceEnabled: state.voiceEnabled,
+          voiceFields: normalizeVoiceFields(state.voiceFields),
+          shuffleOnNewGame: state.shuffleOnNewGame,
+          players: state.players.map(function (p) {
+            return {
+              id: p.id,
+              name: p.name,
+              score: p.score,
+              reds: p.reds,
+              respotsUsed: p.respotsUsed,
+              highBreak: p.highBreak,
+              lastNote: p.lastNote,
+              customScore: p.customScore || "",
+              customReds: p.customReds !== undefined ? String(p.customReds) : "",
+              breaks: Array.isArray(p.breaks) ? p.breaks.slice() : [],
+              activeBreak: p.activeBreak ? JSON.parse(JSON.stringify(p.activeBreak)) : createEmptyBreak()
+            };
+          })
+        };
+
+        var acc = document.getElementById("cfgCustomAccordion");
+        acc.classList.remove("open");
+        acc.querySelector(".accordion-head-btn").setAttribute("aria-expanded", "false");
+
+        var vAcc = document.getElementById("voiceFieldsAccordion");
+        vAcc.classList.remove("open");
+        vAcc.querySelector(".voice-fields-head").setAttribute("aria-expanded", "false");
+        updateVoiceFieldsUI();
+
+        document.getElementById("newGameWarningBox").classList.remove("open");
+
+        document.getElementById("cfgTargetScore").value = draftConfig.targetScore;
+        document.getElementById("cfgTargetReds").value = draftConfig.targetReds;
+        document.getElementById("cfgRespots").value = draftConfig.respotsAllowance;
+        document.getElementById("cfgVoiceCheck").checked = draftConfig.voiceEnabled;
+        document.getElementById("cfgShuffleCheck").checked = draftConfig.shuffleOnNewGame;
+        document.getElementById("cfgNewPlayerName").value = "";
+
+        renderDraftConfig();
+        document.getElementById("settingsModal").classList.add("open");
+      }
+
+      function renderDraftConfig() {
+        if (!draftConfig) return;
+
+        var losersSel = document.getElementById("cfgLosers");
+        var maxLosers = Math.max(1, draftConfig.players.length - 1);
+        if (draftConfig.losersCount > maxLosers) draftConfig.losersCount = maxLosers;
+        var lHtml = "";
+        for (var i = 1; i <= maxLosers; i++) {
+          lHtml += '<option value="' + i + '"' + (i === draftConfig.losersCount ? ' selected' : '') + '>' + i + (i === 1 ? ' Loser' : ' Losers') + '</option>';
+        }
+        losersSel.innerHTML = lHtml;
+
+        var rosterEl = document.getElementById("cfgPlayersList");
+        var canDelete = draftConfig.players.length > 2;
+        rosterEl.innerHTML = draftConfig.players.map(function (p, idx) {
+          return (
+            '<div class="roster-line">' +
+              '<span class="roster-idx tabular">' + (idx + 1) + '</span>' +
+              '<input type="text" class="roster-name-edit" data-cfg-name-id="' + escapeAttr(p.id) + '" value="' + escapeAttr(p.name) + '" />' +
+              '<button type="button" class="btn-del-player" data-action="cfg-del-player" data-index="' + idx + '"' + (canDelete ? '' : ' disabled') + ' aria-label="Remove player">&times;</button>' +
+            '</div>'
+          );
+        }).join("");
+
+        document.getElementById("cfgPlayerCount").textContent = draftConfig.players.length + " / 10";
+        document.getElementById("cfgAddPlayerBtn").disabled = draftConfig.players.length >= 10;
+
+        var cSel = document.getElementById("cfgCustomPlayerSel");
+        var prevSel = cSel.value;
+        cSel.innerHTML = draftConfig.players.map(function (p, idx) {
+          var hasCust = p.customScore !== "" || p.customReds !== "";
+          return '<option value="' + escapeAttr(p.id) + '">' + (idx + 1) + '. ' + escapeHtml(p.name) + (hasCust ? ' (Custom)' : '') + '</option>';
+        }).join("");
+
+        if (draftConfig.players.some(function (p) { return p.id === prevSel; })) {
+          cSel.value = prevSel;
+        }
+        syncCustomTargetInputs();
+
+        var customPlayers = draftConfig.players.filter(function (p) {
+          return p.customScore !== "" || p.customReds !== "";
+        });
+        document.getElementById("cfgCustomBadge").textContent = customPlayers.length ? (customPlayers.length + " set") : "Optional";
+
+        document.getElementById("cfgCustomPills").innerHTML = customPlayers.map(function (p) {
+          var sc = p.customScore || draftConfig.targetScore;
+          var rd = p.customReds !== "" ? p.customReds : draftConfig.targetReds;
+          return (
+            '<span class="override-chip tabular">' +
+              '<span>' + escapeHtml(p.name) + ': ' + escapeHtml(sc) + ' pts, ' + escapeHtml(rd) + 'R</span>' +
+              '<button type="button" data-action="cfg-del-pill" data-id="' + escapeAttr(p.id) + '">&times;</button>' +
+            '</span>'
+          );
+        }).join("");
+      }
+
+      function syncCustomTargetInputs() {
+        if (!draftConfig) return;
+        var selId = document.getElementById("cfgCustomPlayerSel").value;
+        var p = draftConfig.players.find(function (item) { return item.id === selId; });
+        document.getElementById("cfgCustomScore").value = p ? p.customScore : "";
+        document.getElementById("cfgCustomReds").value = p ? p.customReds : "";
+      }
+
+      function commitSettings(isNewGame) {
+        if (!draftConfig) return;
+
+        if (isNewGame) {
+          pushUndo();
+        }
+
+        state.targetScore = parseBoundedInt(document.getElementById("cfgTargetScore").value, 1, 5000, 100);
+        state.targetReds = parseBoundedInt(document.getElementById("cfgTargetReds").value, 0, 100, 5);
+        state.respotsAllowance = parseBoundedInt(document.getElementById("cfgRespots").value, 0, 20, 2);
+        state.voiceEnabled = Boolean(document.getElementById("cfgVoiceCheck").checked);
+        syncVoiceFieldsFromUI(false);
+        state.shuffleOnNewGame = Boolean(document.getElementById("cfgShuffleCheck").checked);
+
+        var nextPlayers = draftConfig.players.map(function (p, i) {
+          var fallbackName = "Player" + (i + 1);
+          return {
+            id: p.id,
+            name: p.name.trim() || fallbackName,
+            score: isNewGame ? 0 : p.score,
+            reds: isNewGame ? 0 : p.reds,
+            respotsUsed: isNewGame ? 0 : Math.min(p.respotsUsed, state.respotsAllowance),
+            highBreak: isNewGame ? 0 : p.highBreak,
+            lastNote: isNewGame ? "" : p.lastNote,
+            customScore: p.customScore,
+            customReds: p.customReds,
+            breaks: isNewGame ? [] : p.breaks,
+            activeBreak: isNewGame ? createEmptyBreak() : p.activeBreak
+          };
+        });
+
+        if (isNewGame && state.shuffleOnNewGame) {
+          for (var i = nextPlayers.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = nextPlayers[i];
+            nextPlayers[i] = nextPlayers[j];
+            nextPlayers[j] = tmp;
+          }
+        }
+
+        state.players = nextPlayers;
+        var maxL = Math.max(1, state.players.length - 1);
+        state.losersCount = parseBoundedInt(document.getElementById("cfgLosers").value, 1, maxL, 1);
+
+        if (isNewGame) {
+          state.activeIndex = 0;
+          state.currentBreakPts = 0;
+          state.currentBreakReds = 0;
+          state.breakPills = [];
+          state.startedAt = formatClockTime(new Date());
+          state.elapsedSec = 0;
+          state.paused = false;
+          gameOverShownForKey = "";
+          confirmResetPlayerId = null;
+        } else if (state.activeIndex >= state.players.length) {
+          state.activeIndex = 0;
+        }
+
+        document.getElementById("newGameWarningBox").classList.remove("open");
+        saveMatchState();
+        renderAll();
+        document.getElementById("settingsModal").classList.remove("open");
+        showToast(isNewGame ? "New game started (Undo available)" : "Settings saved");
+      }
+
+      /* ========================================================================
+         MATCH HISTORY (SAVE, LOAD, DELETE, EXPORT / IMPORT JSON)
+         ======================================================================== */
+      function archiveCurrentMatch() {
+        var ranked = state.players.slice().sort(function (a, b) {
+          return b.score - a.score;
+        });
+
+        var snapshot = {
+          targetScore: state.targetScore,
+          targetReds: state.targetReds,
+          respotsAllowance: state.respotsAllowance,
+          losersCount: state.losersCount,
+          startedAt: state.startedAt,
+          elapsedSec: state.elapsedSec,
+          players: JSON.parse(JSON.stringify(state.players)),
+          activeIndex: state.activeIndex
+        };
+
+        state.history.unshift({
+          id: "match_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          when: formatClockTime(new Date()),
+          duration: formatElapsed(state.elapsedSec),
+          leader: ranked[0] ? ranked[0].name : "\u2014",
+          summary: ranked.map(function (p, i) {
+            return "#" + (i + 1) + " " + p.name + " (" + p.score + " pts, " + p.reds + "R)";
+          }).join(" \u2022 "),
+          snapshot: snapshot
+        });
+
+        if (state.history.length > 50) state.history.length = 50;
+        saveMatchState();
+        showToast("Match saved to History");
+      }
+
+      function renderHistoryModal() {
+        var box = document.getElementById("historyEntriesBox");
+        if (!state.history.length) {
+          box.innerHTML = '<div class="entry-card" style="color:var(--text-muted);">No saved matches yet. Tap "Save Match" on the Live Dashboard to record one.</div>';
+          return;
+        }
+
+        box.innerHTML = state.history.map(function (item) {
+          return (
+            '<div class="entry-card">' +
+              '<div style="display:flex; justify-content:space-between; gap:8px; color:var(--text-muted);">' +
+                '<span>Top: <strong style="color:var(--gold-bright);">' + escapeHtml(item.leader) + '</strong></span>' +
+                '<span class="tabular">' + escapeHtml(item.when) + ' (' + escapeHtml(item.duration) + ')</span>' +
+              '</div>' +
+              '<div style="color:var(--text-main); line-height:1.4;">' + escapeHtml(item.summary) + '</div>' +
+              '<div class="entry-actions-row">' +
+                (item.snapshot ? '<button type="button" class="btn-mini-act" data-action="load-history-item" data-id="' + escapeAttr(item.id) + '">Load Match</button>' : '') +
+                '<button type="button" class="btn-mini-act danger" data-action="delete-history-item" data-id="' + escapeAttr(item.id) + '">Delete</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      /* ========================================================================
+         SINGLE DELEGATED DOCUMENT CLICK & INPUT HANDLERS
+         ======================================================================== */
+      document.addEventListener("click", function (e) {
+        var actionEl = e.target.closest("[data-action]");
+        if (!actionEl || actionEl.disabled) return;
+
+        var action = actionEl.getAttribute("data-action");
+
+        switch (action) {
+          case "toggle-clock":
+            state.paused = !state.paused;
+            saveMatchState();
+            renderClockBar();
+            showToast(state.paused ? "Match clock paused" : "Match clock resumed");
+            break;
+
+          case "toggle-voice-quick":
+            state.voiceEnabled = !state.voiceEnabled;
+            saveMatchState();
+            renderClockBar();
+            showToast(state.voiceEnabled ? "Voice callouts on" : "Voice callouts off");
+            break;
+
+          case "pts-mode":
+            state.pointsSign = actionEl.getAttribute("data-pmode") === "minus" ? "minus" : "plus";
+            saveMatchState();
+            renderStrikerConsole();
+            showToast(state.pointsSign === "minus" ? "Minus Points mode" : "Plus Points mode");
+            break;
+
+          case "pot": {
+            var basePts = parseInt(actionEl.getAttribute("data-pts"), 10) || 0;
+            var baseReds = parseInt(actionEl.getAttribute("data-reds"), 10) || 0;
+            var colorKey = actionEl.getAttribute("data-color") || "";
+            var isMinus = state.pointsSign === "minus";
+            var signedPts = isMinus ? (-basePts) : basePts;
+            var reds = baseReds > 0 ? (isMinus ? -baseReds : baseReds) : 0;
+            var pillTxt = (signedPts >= 0 ? "+" : "") + signedPts + (reds !== 0 ? ((reds > 0 ? "+" : "\u2212") + Math.abs(reds) + "R") : "");
+            var kind = signedPts < 0 ? "foul" : (reds > 0 ? "red" : "pot");
+            applyPotAction(signedPts, reds, colorKey, pillTxt, kind, false, false, "");
+            break;
+          }
+
+          case "foul-btn": {
+            var foulPts = -10;
+            var foulPill = "\u221210 Foul";
+            applyPotAction(foulPts, 0, "foul", foulPill, "foul", true, false, "");
+            safeSpeak("Foul, minus 10 points.");
+            break;
+          }
+
+          case "free-red":
+            applyPotAction(0, 1, "free_red", "+1R", "red", false, true, "");
+            showToast("+1 Red (0 pts)");
+            break;
+
+          case "respot": {
+            var st = state.players[state.activeIndex];
+            if (st && state.respotsAllowance > 0 && st.respotsUsed < state.respotsAllowance) {
+              pushUndo();
+              st.respotsUsed += 1;
+              state.breakPills.push({ text: "Respot", kind: "pot" });
+              addShotToBreak(st, 0, 0, "respot", false, false, true, "");
+              saveMatchState();
+              renderAll();
+              showToast("+1 Respot");
+            }
+            break;
+          }
+
+          case "end-break":
+            endBreakAndAdvance();
+            break;
+
+          case "undo":
+            handleUndo();
+            break;
+
+          case "redo":
+            handleRedo();
+            break;
+
+          case "select-striker":
+          case "set-striker-btn": {
+            var idx = parseInt(actionEl.getAttribute("data-index"), 10);
+            setActiveStriker(idx, action === "set-striker-btn");
+            break;
+          }
+
+          case "open-breakup": {
+            var pid = actionEl.getAttribute("data-player-id");
+            var bIdx = parseInt(actionEl.getAttribute("data-index"), 10);
+            if (pid) openBreakupModal(pid);
+            else if (!isNaN(bIdx)) openBreakupModal(bIdx);
+            break;
+          }
+
+          case "reset-player-card": {
+            var resetId = actionEl.getAttribute("data-id");
+            var pIdx = state.players.findIndex(function (item) { return item.id === resetId; });
+            if (pIdx === -1) break;
+
+            if (confirmResetPlayerId === resetId) {
+              pushUndo();
+              var plr = state.players[pIdx];
+              plr.score = 0;
+              plr.reds = 0;
+              plr.respotsUsed = 0;
+              plr.highBreak = 0;
+              plr.lastNote = "";
+              plr.breaks = [];
+              plr.activeBreak = createEmptyBreak();
+              if (pIdx === state.activeIndex) {
+                state.currentBreakPts = 0;
+                state.currentBreakReds = 0;
+                state.breakPills = [];
+              }
+              confirmResetPlayerId = null;
+              if (resetArmTimer) clearTimeout(resetArmTimer);
+              saveMatchState();
+              renderAll();
+              showToast(plr.name + " reset (Undo available)");
+            } else {
+              confirmResetPlayerId = resetId;
+              renderPlayerCards();
+              if (resetArmTimer) clearTimeout(resetArmTimer);
+              resetArmTimer = setTimeout(function () {
+                confirmResetPlayerId = null;
+                renderPlayerCards();
+              }, 3000);
+            }
+            break;
+          }
+
+          case "open-custom":
+            openCustomModal();
+            break;
+
+          case "custom-mode":
+            customSign = actionEl.getAttribute("data-mode") === "sub" ? "sub" : "add";
+            syncCustomModeButtons();
+            break;
+
+          case "save-custom":
+            applyCustomModal();
+            break;
+
+          case "open-settings":
+            openSettingsModal();
+            break;
+
+          case "cfg-add-player": {
+            if (!draftConfig || draftConfig.players.length >= 10) break;
+            var nameInp = document.getElementById("cfgNewPlayerName");
+            var typed = nameInp.value.trim();
+            var nextNum = draftConfig.players.length + 1;
+            draftConfig.players.push(createPlayerRecord(draftConfig.players.length, typed || ("Player" + nextNum)));
+            nameInp.value = "";
+            renderDraftConfig();
+            break;
+          }
+
+          case "cfg-del-player": {
+            if (!draftConfig || draftConfig.players.length <= 2) break;
+            var delIdx = parseInt(actionEl.getAttribute("data-index"), 10);
+            if (delIdx >= 0 && delIdx < draftConfig.players.length) {
+              draftConfig.players.splice(delIdx, 1);
+              renderDraftConfig();
+            }
+            break;
+          }
+
+          case "cfg-toggle-custom": {
+            var acc = document.getElementById("cfgCustomAccordion");
+            var isOpen = acc.classList.toggle("open");
+            actionEl.setAttribute("aria-expanded", isOpen ? "true" : "false");
+            break;
+          }
+
+          case "cfg-toggle-voice-fields": {
+            var vAcc = document.getElementById("voiceFieldsAccordion");
+            var vOpen = vAcc.classList.toggle("open");
+            actionEl.setAttribute("aria-expanded", vOpen ? "true" : "false");
+            updateVoiceFieldsUI();
+            break;
+          }
+
+          case "cfg-test-voice": {
+            syncVoiceFieldsFromUI(true);
+            var testPhrase = getSampleCalloutText(false);
+            if (!testPhrase) {
+              showToast("Enable at least one callout field to test voice");
+            } else {
+              safeSpeak(testPhrase, true);
+              showToast("Speaking: " + testPhrase);
+            }
+            break;
+          }
+
+          case "cfg-test-voice-zero": {
+            syncVoiceFieldsFromUI(true);
+            var zeroTestPhrase = getSampleCalloutText(true);
+            if (!zeroTestPhrase) {
+              showToast("No speech output for 0 break with current toggles");
+            } else {
+              safeSpeak(zeroTestPhrase, true);
+              showToast("Speaking (0 break): " + zeroTestPhrase);
+            }
+            break;
+          }
+
+          case "cfg-set-custom": {
+            if (!draftConfig) break;
+            var cId = document.getElementById("cfgCustomPlayerSel").value;
+            var cPlr = draftConfig.players.find(function (item) { return item.id === cId; });
+            if (cPlr) {
+              var sStr = document.getElementById("cfgCustomScore").value.trim();
+              var rStr = document.getElementById("cfgCustomReds").value.trim();
+              cPlr.customScore = sStr === "" ? "" : String(parseBoundedInt(sStr, 1, 5000, draftConfig.targetScore));
+              cPlr.customReds = rStr === "" ? "" : String(parseBoundedInt(rStr, 0, 100, draftConfig.targetReds));
+              renderDraftConfig();
+              showToast("Custom target saved for " + cPlr.name);
+            }
+            break;
+          }
+
+          case "cfg-clear-custom": {
+            if (!draftConfig) break;
+            var clrId = document.getElementById("cfgCustomPlayerSel").value;
+            var clrPlr = draftConfig.players.find(function (item) { return item.id === clrId; });
+            if (clrPlr) {
+              clrPlr.customScore = "";
+              clrPlr.customReds = "";
+              renderDraftConfig();
+              showToast("Custom target cleared");
+            }
+            break;
+          }
+
+          case "cfg-del-pill": {
+            if (!draftConfig) break;
+            var pillPlayerId = actionEl.getAttribute("data-id");
+            var pillTarget = draftConfig.players.find(function (item) { return item.id === pillPlayerId; });
+            if (pillTarget) {
+              pillTarget.customScore = "";
+              pillTarget.customReds = "";
+              renderDraftConfig();
+            }
+            break;
+          }
+
+          case "save-settings":
+            commitSettings(false);
+            break;
+
+          case "request-new-game":
+            document.getElementById("newGameWarningBox").classList.add("open");
+            break;
+
+          case "confirm-new-game":
+            commitSettings(true);
+            break;
+
+          case "open-game-over":
+            openGameOverModal();
+            break;
+
+          case "quick-new-game": {
+            document.getElementById("gameOverModal").classList.remove("open");
+            pushUndo();
+            state.players = state.players.map(function (p, i) {
+              return {
+                id: p.id,
+                name: p.name,
+                score: 0,
+                reds: 0,
+                respotsUsed: 0,
+                highBreak: 0,
+                lastNote: "",
+                customScore: p.customScore,
+                customReds: p.customReds,
+                breaks: [],
+                activeBreak: createEmptyBreak()
+              };
+            });
+            if (state.shuffleOnNewGame) {
+              for (var k = state.players.length - 1; k > 0; k--) {
+                var rIdx = Math.floor(Math.random() * (k + 1));
+                var tempP = state.players[k];
+                state.players[k] = state.players[rIdx];
+                state.players[rIdx] = tempP;
+              }
+            }
+            state.activeIndex = 0;
+            state.currentBreakPts = 0;
+            state.currentBreakReds = 0;
+            state.breakPills = [];
+            state.startedAt = formatClockTime(new Date());
+            state.elapsedSec = 0;
+            state.paused = false;
+            gameOverShownForKey = "";
+            saveMatchState();
+            renderAll();
+            showToast("New game started");
+            break;
+          }
+
+          case "archive-match":
+            archiveCurrentMatch();
+            break;
+
+          case "open-history":
+            renderHistoryModal();
+            document.getElementById("historyModal").classList.add("open");
+            break;
+
+          case "load-history-item": {
+            var histId = actionEl.getAttribute("data-id");
+            var entry = state.history.find(function (h) { return h.id === histId; });
+            if (entry && entry.snapshot) {
+              pushUndo();
+              var snap = entry.snapshot;
+              state.targetScore = snap.targetScore || state.targetScore;
+              state.targetReds = snap.targetReds !== undefined ? snap.targetReds : state.targetReds;
+              state.respotsAllowance = snap.respotsAllowance !== undefined ? snap.respotsAllowance : state.respotsAllowance;
+              state.losersCount = snap.losersCount || state.losersCount;
+              state.startedAt = snap.startedAt || state.startedAt;
+              state.elapsedSec = snap.elapsedSec || 0;
+              state.players = JSON.parse(JSON.stringify(snap.players));
+              state.activeIndex = parseBoundedInt(snap.activeIndex, 0, state.players.length - 1, 0);
+              state.currentBreakPts = 0;
+              state.currentBreakReds = 0;
+              state.breakPills = [];
+              saveMatchState();
+              renderAll();
+              document.getElementById("historyModal").classList.remove("open");
+              showToast("Loaded saved match");
+            }
+            break;
+          }
+
+          case "delete-history-item": {
+            var delHistId = actionEl.getAttribute("data-id");
+            state.history = state.history.filter(function (h) { return h.id !== delHistId; });
+            saveMatchState();
+            renderHistoryModal();
+            showToast("Removed match entry");
+            break;
+          }
+
+          case "export-json": {
+            try {
+              var jsonStr = JSON.stringify(state, null, 2);
+              var blob = new Blob([jsonStr], { type: "application/json" });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement("a");
+              a.href = url;
+              a.download = "century-scorer-by-sohebk-v1.json";
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+              showToast("Exported JSON");
+            } catch (err) {
+              showToast("Export unavailable here");
+            }
+            break;
+          }
+
+          case "import-json":
+            document.getElementById("historyFileInput").click();
+            break;
+
+          case "clear-history":
+            state.history = [];
+            saveMatchState();
+            renderHistoryModal();
+            showToast("History cleared");
+            break;
+
+          case "close-modal": {
+            var mId = actionEl.getAttribute("data-modal");
+            var modalEl = document.getElementById(mId);
+            if (modalEl) modalEl.classList.remove("open");
+            break;
+          }
+
+          case "backdrop-close": {
+            if (e.target === actionEl) {
+              actionEl.classList.remove("open");
+            }
+            break;
+          }
+        }
+      });
+
+      document.addEventListener("input", function (e) {
+        if (!draftConfig) return;
+        var editId = e.target.getAttribute("data-cfg-name-id");
+        if (editId) {
+          var p = draftConfig.players.find(function (item) { return item.id === editId; });
+          if (p) p.name = e.target.value;
+        }
+      });
+
+      document.addEventListener("change", function (e) {
+        if (e.target.hasAttribute("data-voice-field")) {
+          syncVoiceFieldsFromUI(true);
+          return;
+        }
+        if (e.target.id === "cfgVoiceCheck") {
+          state.voiceEnabled = Boolean(e.target.checked);
+          if (draftConfig) draftConfig.voiceEnabled = state.voiceEnabled;
+          saveMatchState();
+          renderClockBar();
+          return;
+        }
+        if (e.target.id === "cfgCustomPlayerSel") {
+          syncCustomTargetInputs();
+          return;
+        }
+        if (e.target.id === "historyFileInput") {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var imported = JSON.parse(String(ev.target.result || "{}"));
+              if (imported && Array.isArray(imported.players) && imported.players.length >= 2) {
+                pushUndo();
+                safeSetItem(STORAGE_KEY, JSON.stringify(imported));
+                loadMatchState();
+                renderAll();
+                renderHistoryModal();
+                showToast("Match JSON imported");
+              } else {
+                showToast("Invalid JSON structure");
+              }
+            } catch (err) {
+              showToast("Could not read JSON file");
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = "";
+        }
+      });
+
+      /* ========================================================================
+         BOOT & TIMER LOOP
+         ======================================================================== */
+      function boot() {
+        try {
+          initHomeScreenIcons();
+          loadMatchState();
+          updateVoiceFieldsUI();
+          renderAll();
+          setInterval(function () {
+            if (!state.paused) {
+              state.elapsedSec += 1;
+              renderClockBar();
+              if (state.elapsedSec % 5 === 0) {
+                saveMatchState();
+              }
+            }
+          }, 1000);
+        } catch (err) {
+          var shell = document.getElementById("appShell");
+          if (shell) {
+            shell.innerHTML = '<div class="panel-card"><strong>Century scorer ~ By Soheb ~</strong><p style="font-size:12.5px; color:var(--text-muted);">Initialized. Please refresh if needed.</p></div>';
+          }
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
